@@ -1,4 +1,4 @@
-{{ if and .is_debian .enable_desktop -}}
+{{ if and .is_debian (ne .desktop "none") -}}
 #!/bin/bash
 
 # Install slack

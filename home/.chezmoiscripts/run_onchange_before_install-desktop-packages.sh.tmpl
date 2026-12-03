@@ -1,4 +1,4 @@
-{{ if and .is_debian .enable_desktop -}}
+{{ if and .is_debian (eq .desktop "i3") -}}
 #!/bin/bash
 # i3 desktop; re-runs whenever this package list changes
 set -eu

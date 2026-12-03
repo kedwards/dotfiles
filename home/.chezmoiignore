@@ -6,10 +6,18 @@
 .config/starship.toml
 {{ end }}
 
-{{ if not (and .is_debian .enable_desktop) }}
+{{ if ne .desktop "i3" }}
 .config/i3
 .config/i3/**
 .local/bin/i3ctl
 .local/bin/i3ctl.d
 .local/bin/i3ctl.d/**
+{{ end }}
+
+{{ if ne .desktop "hyprland" }}
+.config/hypr
+.config/hypr/**
+.config/quickshell
+.config/quickshell/**
+.local/bin/hypr-keybinds
 {{ end }}

@@ -28,12 +28,12 @@ jobs:
         run: shfmt -d .
 
   chezmoi:
-    name: Chezmoi (desktop=${{ matrix.enable_desktop }})
+    name: Chezmoi (desktop=${{ matrix.desktop }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        enable_desktop: [false, true]
+        desktop: [none, i3, hyprland]
     steps:
       - uses: actions/checkout@v7
 
@@ -42,7 +42,7 @@ jobs:
 
       - name: Dry run
         run: |
-          chezmoi init --source . --promptBool "EnableDesktop=${{ matrix.enable_desktop }}"
+          chezmoi init --source . --promptChoice "Desktop=${{ matrix.desktop }}"
           chezmoi apply --dry-run --source .
 
   lua:

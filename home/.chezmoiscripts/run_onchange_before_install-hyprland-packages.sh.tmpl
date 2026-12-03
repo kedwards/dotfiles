@@ -1,0 +1,28 @@
+{{ if and .is_debian (eq .desktop "hyprland") -}}
+#!/bin/bash
+# Hyprland + quickshell desktop; re-runs whenever this package list changes
+set -eu
+
+sudo apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+	brightnessctl \
+	cliphist \
+	firefox-esr \
+	fonts-jetbrains-mono \
+	foot \
+	fuzzel \
+	grim \
+	hypridle \
+	hyprland \
+	hyprlock \
+	hyprpolkitagent \
+	jq \
+	mako-notifier \
+	playerctl \
+	qml6-module-qtquick-layouts \
+	quickshell \
+	slurp \
+	wireplumber \
+	wl-clipboard \
+	xdg-desktop-portal-hyprland
+{{ end -}}

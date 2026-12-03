@@ -1,16 +1,28 @@
 {{ if .is_arch -}}
 #!/bin/bash
-# Arch/Omarchy packages; re-runs whenever this list changes
+# Arch packages (plain pacman/makepkg, no Omarchy tooling); re-runs whenever this list changes
 set -eu
 
-command -v omarchy >/dev/null || {
-	echo "omarchy not found; cannot install Arch packages" >&2
-	exit 1
+# base-devel/git for makepkg, mise for run_onchange_after_install_packages, unzip for fonts
+sudo pacman -S --needed --noconfirm \
+	atuin \
+	base-devel \
+	discord \
+	git \
+	mise \
+	unzip
+
+aur_install() {
+	pacman -Qi "$1" >/dev/null 2>&1 && return
+	local dir
+	dir="$(mktemp -d)"
+	git clone --depth 1 "https://aur.archlinux.org/$1.git" "$dir"
+	(cd "$dir" && makepkg -si --needed --noconfirm)
+	rm -rf "$dir"
 }
 
-omarchy pkg add \
-	1password \
-	1password-cli \
-	atuin \
-	discord
+# 1Password's AUR packages verify against its signing key
+curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | gpg --import
+aur_install 1password-cli
+aur_install 1password
 {{ end -}}
