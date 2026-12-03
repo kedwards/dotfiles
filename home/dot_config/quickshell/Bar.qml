@@ -21,6 +21,7 @@ PanelWindow {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 12
+    MenuButton {}
     Workspaces {}
   }
 
