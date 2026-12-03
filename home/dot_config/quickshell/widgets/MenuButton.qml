@@ -7,7 +7,6 @@ import ".."
 
 BarText {
   text: "󰀻"
-  font.pixelSize: Theme.fontSize + 3
   color: menuMouse.containsMouse ? Theme.accent : Theme.fg
 
   MouseArea {

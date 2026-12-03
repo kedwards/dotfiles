@@ -20,7 +20,7 @@ PanelWindow {
   Row {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-    spacing: 12
+    spacing: 8 // same gap as between workspace numbers
     MenuButton {}
     Workspaces {}
   }
