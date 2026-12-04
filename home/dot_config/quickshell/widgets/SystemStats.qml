@@ -15,8 +15,9 @@ BarText {
   text: "󰍛 " + cpu + "%  󰘚 " + mem + "%"
   color: cpu > 85 || mem > 85 ? Theme.warn : Theme.fg
 
-  FileView { id: stat; path: "/proc/stat" }
-  FileView { id: meminfo; path: "/proc/meminfo" }
+  // blockLoading: text() waits for reload() to finish instead of returning stale/empty text.
+  FileView { id: stat; path: "/proc/stat"; blockLoading: true }
+  FileView { id: meminfo; path: "/proc/meminfo"; blockLoading: true }
 
   Timer {
     interval: 2000

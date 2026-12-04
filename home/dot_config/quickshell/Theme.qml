@@ -14,6 +14,7 @@ Singleton {
   readonly property color accent: "#7aa2f7"
   readonly property color warn: "#e0af68"
   readonly property color urgent: "#f7768e"
+  readonly property color selected: Qt.rgba(fg.r, fg.g, fg.b, 0.08) // selected row, as in Omarchy's menu
 
   readonly property string font: "JetBrains Mono"
   readonly property int fontSize: 13

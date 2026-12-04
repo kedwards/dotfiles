@@ -26,4 +26,7 @@ ShellRoot {
     model: Quickshell.screens
     Wallpaper { version: shell.wallpaperVersion }
   }
+
+  // One launcher; Hyprland opens it on the focused monitor.
+  Launcher {}
 }

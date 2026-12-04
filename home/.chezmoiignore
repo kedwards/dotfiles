@@ -19,6 +19,8 @@
 .config/hypr/**
 .config/quickshell
 .config/quickshell/**
+.config/fuzzel
+.config/fuzzel/**
 .local/bin/hypr-keybinds
 .local/bin/wallpaper
 {{ end }}

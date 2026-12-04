@@ -1,6 +1,6 @@
 -- Lean Hyprland config (native Lua API, Hyprland 0.56+).
 local terminal = "foot"
-local launcher = "fuzzel"
+local launcher = "quickshell ipc call launcher toggle"
 
 local function bind(keys, action, opts)
   if type(action) == "string" then
