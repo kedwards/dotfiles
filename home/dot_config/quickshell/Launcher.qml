@@ -15,11 +15,15 @@ PanelWindow {
   readonly property int rows: 10
   readonly property int rowHeight: 34
 
+  // Desktop entry ids (file name minus .desktop) never shown: Debian's leftover Vim
+  // (only vim-tiny is installed), Thunar's extra tools, foot's server mode.
+  readonly property var hidden: ["vim", "thunar-bulk-rename", "thunar-settings", "thunar-volman-settings", "footclient", "foot-server"]
+
   // Visible apps matching the search, by name.
   readonly property var apps: {
     const q = search.text.trim().toLowerCase()
     return DesktopEntries.applications.values
-      .filter(a => !a.noDisplay && (!q || [a.name, a.genericName, ...a.keywords].join(" ").toLowerCase().includes(q)))
+      .filter(a => !a.noDisplay && !hidden.includes(a.id) && (!q || [a.name, a.genericName, ...a.keywords].join(" ").toLowerCase().includes(q)))
       .sort((a, b) => a.name.localeCompare(b.name))
   }
 
