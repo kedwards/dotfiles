@@ -44,8 +44,7 @@ PanelWindow {
     SystemStats {}
     Monitors { bar: bar }
     BluetoothPanel { bar: bar }
-    // Placeholder for a future panel (as in Omarchy); clicks do nothing yet.
-    PanelButton { icon: "󰖩" } // Wi-Fi
+    WifiPanel { bar: bar }
     Audio {}
     Battery {}
     Tray { bar: bar }

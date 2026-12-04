@@ -1,6 +1,6 @@
 // Lesson 12: one component, many buttons. An icon that highlights on hover and
-// emits clicked(mouse); each use decides what a click does. The menu button,
-// Monitors, Bluetooth, and the Wi-Fi placeholder (a future panel) all use it.
+// emits clicked(mouse); each use decides what a click does. The menu button
+// and the Monitors, Bluetooth and Wi-Fi panels all use it.
 import QtQuick
 import ".."
 
