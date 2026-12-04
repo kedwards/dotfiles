@@ -1,4 +1,4 @@
-// Lesson 1: a Singleton holds values every file shares (like Omarchy's theme).
+// A Singleton holds values every file shares
 // Any file in this folder uses it as `Theme.fg`; files in widgets/ need `import ".."`.
 pragma Singleton
 

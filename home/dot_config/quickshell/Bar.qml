@@ -1,8 +1,8 @@
-// Lesson 3: the bar is a PanelWindow (a wlr-layer-shell surface) anchored to
+// The bar is a PanelWindow (a wlr-layer-shell surface) anchored to
 // the top edge. Anchoring left+right stretches it; exclusive zone reserves
 // space so tiled windows don't go under it.
 //
-// Like Omarchy's layout, it has left / center / right sections. To move a
+// The layout has left / center / right sections. To move a
 // widget, move its line between sections.
 import Quickshell
 import QtQuick
