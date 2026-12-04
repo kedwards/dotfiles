@@ -1,0 +1,7 @@
+{{ if eq .desktop "hyprland" -}}
+# Start Hyprland when logging in on the first console. Last in profile.d so the
+# session inherits everything set above (PATH, mise, SSH_AUTH_SOCK).
+if shopt -q login_shell && [ -z "${WAYLAND_DISPLAY:-}" ] && [ "$TTY" = /dev/tty1 ]; then
+	if command -v start-hyprland >/dev/null; then exec start-hyprland; else exec Hyprland; fi
+fi
+{{ end -}}

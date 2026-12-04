@@ -30,6 +30,12 @@ To install chezmoi and these dotfiles in a single command run the following:
 sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply kedwards
 ```
 
+### Debian with Hyprland
+
+-   In the Debian installer, leave every desktop environment unticked and keep your user in the `sudo` group (leave the root password empty, or `usermod -aG sudo <user>` as root). The package scripts use `sudo apt-get`.
+-   Choose `hyprland` at the **Desktop** prompt. Logging in on tty1 then starts Hyprland.
+-   If Wi-Fi was set up during install, it lives in `/etc/network/interfaces` and NetworkManager won't manage it, so the bar's Wi-Fi panel can't connect. Comment out the Wi-Fi stanza (keep `lo`), then `sudo systemctl restart NetworkManager` and reconnect from the panel or `nmtui`.
+
 ## Daily Usage
 
 After Chezmoi is installed, use the following commands.
