@@ -43,8 +43,8 @@ PanelWindow {
     spacing: 14
     SystemStats {}
     Monitors { bar: bar }
-    // Placeholders for future panels (as in Omarchy); clicks do nothing yet.
-    PanelButton { icon: "󰂯" } // Bluetooth
+    BluetoothPanel { bar: bar }
+    // Placeholder for a future panel (as in Omarchy); clicks do nothing yet.
     PanelButton { icon: "󰖩" } // Wi-Fi
     Audio {}
     Battery {}
