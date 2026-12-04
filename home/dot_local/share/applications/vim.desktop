@@ -1,0 +1,6 @@
+[Desktop Entry]
+# Hides the Vim entry that Debian's vim-common ships even when only vim-tiny is installed; Neovim is the editor.
+Type=Application
+Name=Vim
+NoDisplay=true
+Hidden=true

@@ -32,7 +32,9 @@ PanelWindow {
 
   function launch(app) {
     if (!app) return
-    app.execute()
+    // execute() ignores Terminal=true, so terminal apps (btop, vim) need a terminal around them.
+    if (app.runInTerminal) Quickshell.execDetached(["foot", "-e", ...app.command])
+    else app.execute()
     visible = false
   }
 
@@ -120,7 +122,9 @@ PanelWindow {
             spacing: 10
             IconImage {
               implicitSize: 22
-              source: Quickshell.iconPath(cell.modelData.icon, true)
+              // Icon= may be a theme name or an absolute file path.
+              source: cell.modelData.icon.startsWith("/") ? "file://" + cell.modelData.icon
+                    : Quickshell.iconPath(cell.modelData.icon, true)
             }
             Text {
               anchors.verticalCenter: parent.verticalCenter
