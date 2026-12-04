@@ -21,7 +21,13 @@ PanelWindow {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 8 // same gap as between workspace numbers
-    MenuButton {}
+    // Left click: app launcher (same as Alt+Space). Right click: terminal.
+    PanelButton {
+      icon: "󰀻"
+      onClicked: mouse => Quickshell.execDetached(mouse.button === Qt.RightButton
+        ? ["foot"]
+        : ["quickshell", "ipc", "call", "launcher", "toggle"])
+    }
     Workspaces {}
   }
 
@@ -36,6 +42,10 @@ PanelWindow {
     anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 14
     SystemStats {}
+    // Placeholders for future panels (as in Omarchy); clicks do nothing yet.
+    PanelButton { icon: "󰍹" } // Monitors
+    PanelButton { icon: "󰂯" } // Bluetooth
+    PanelButton { icon: "󰖩" } // Wi-Fi
     Audio {}
     Battery {}
     Tray { bar: bar }
