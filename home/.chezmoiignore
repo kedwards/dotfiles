@@ -20,4 +20,5 @@
 .config/quickshell
 .config/quickshell/**
 .local/bin/hypr-keybinds
+.local/bin/wallpaper
 {{ end }}

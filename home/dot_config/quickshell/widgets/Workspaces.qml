@@ -21,7 +21,7 @@ Row {
   }
 
   // A Lua-configured Hyprland only accepts Lua expressions from dispatch.
-  function focus(target) {
+  function goTo(target) {
     Hyprland.dispatch(`hl.dsp.focus({ workspace = "${target}" })`)
   }
 
@@ -41,7 +41,7 @@ Row {
 
       MouseArea {
         anchors.fill: parent
-        onClicked: root.focus(parent.modelData)
+        onClicked: root.goTo(parent.modelData)
       }
     }
   }
@@ -51,7 +51,7 @@ Row {
     onWheel: event => {
       const i = root.ids.indexOf(Hyprland.focusedWorkspace?.id ?? root.ids[0])
       const step = event.angleDelta.y > 0 ? -1 : 1
-      root.focus(root.ids[(i + step + root.ids.length) % root.ids.length])
+      root.goTo(root.ids[(i + step + root.ids.length) % root.ids.length])
     }
   }
 }
