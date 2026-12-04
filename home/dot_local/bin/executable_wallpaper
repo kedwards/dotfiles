@@ -1,35 +1,40 @@
 #!/usr/bin/env bash
 # Pick an image from ~/Pictures/wallpapers for the desktop, the lock screen, or both.
-#   wallpaper [desktop|lock|both] [FILE]   (no FILE: choose with fuzzel)
+#   wallpaper [desktop|lock|both] [FILE|none]   (no FILE: choose with fuzzel)
+#   wallpaper none                              (clear both; the background colour shows)
 set -eu
 
 DIR="$HOME/Pictures/wallpapers"
 STATE="${XDG_STATE_HOME:-$HOME/.local/state}"
+[ "${1:-}" = none ] && set -- both none
 target="${1:-both}"
 
 case "$target" in
 desktop | lock | both) ;;
 *)
-	echo "usage: wallpaper [desktop|lock|both] [FILE]" >&2
+	echo "usage: wallpaper [desktop|lock|both] [FILE|none] | wallpaper none" >&2
 	exit 2
 	;;
 esac
 
-if [ $# -ge 2 ]; then
+if [ "${2:-}" = none ]; then
+	file=none
+elif [ $# -ge 2 ]; then
 	file="$(realpath "$2")"
 else
 	name="$(find "$DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -printf '%f\n' | sort |
 		fuzzel --dmenu --prompt="Wallpaper ($target): ")" || exit 0
 	file="$DIR/$name"
 fi
-[ -f "$file" ] || {
+[ "$file" = none ] || [ -f "$file" ] || {
 	echo "wallpaper: no such file: $file" >&2
 	exit 1
 }
 
+link() { if [ "$file" = none ]; then rm -f "$1"; else ln -sfn "$file" "$1"; fi; }
 mkdir -p "$STATE"
-[ "$target" = lock ] || ln -sfn "$file" "$STATE/wallpaper"
-[ "$target" = desktop ] || ln -sfn "$file" "$STATE/lock-wallpaper"
+[ "$target" = lock ] || link "$STATE/wallpaper"
+[ "$target" = desktop ] || link "$STATE/lock-wallpaper"
 
-# The bar's shell draws the desktop wallpaper; tell it to re-read the link.
+# The bar's shell draws the desktop wallpaper; tell it to re-read the link (gone = no image).
 [ "$target" = lock ] || quickshell ipc call wallpaper reload >/dev/null 2>&1 || true
