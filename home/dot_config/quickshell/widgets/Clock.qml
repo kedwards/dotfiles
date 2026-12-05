@@ -1,6 +1,6 @@
 // Lesson 6: state and popups. Right click cycles through formats (state in a
-// property); left click opens a calendar in a PopupWindow attached to the bar.
-// The popup is part of the same process, which is why it opens instantly.
+// property); left click opens a calendar. The calendar uses the same
+// PanelPopup + PanelHero as the other panels, so it looks and closes like them.
 import Quickshell
 import QtQuick
 import QtQuick.Controls
@@ -20,6 +20,7 @@ BarText {
   MouseArea {
     anchors.fill: parent
     acceptedButtons: Qt.LeftButton | Qt.RightButton
+    cursorShape: Qt.PointingHandCursor
     onClicked: mouse => {
       if (mouse.button === Qt.RightButton)
         root.formatIndex = (root.formatIndex + 1) % root.formats.length
@@ -28,37 +29,56 @@ BarText {
     }
   }
 
-  PopupWindow {
+  PanelPopup {
     id: popup
-    anchor.window: root.bar
-    // Place it under the clock, horizontally centred on it.
-    anchor.rect.x: root.mapToItem(null, 0, 0).x + root.width / 2 - width / 2
-    anchor.rect.y: root.bar.height + 4
-    implicitWidth: 240
-    implicitHeight: 220
-    color: Theme.bgAlt
+    bar: root.bar
+    button: root
 
-    Column {
-      anchors { fill: parent; margins: 10 }
-      spacing: 6
+    PanelHero {
+      icon: "󰃭"
+      title: Qt.formatDate(clock.date, "dddd d MMMM")
+      subtitle: Qt.formatDateTime(clock.date, "yyyy · HH:mm")
+    }
 
-      BarText {
-        text: Qt.formatDate(clock.date, "MMMM yyyy")
-        font.bold: true
-        color: Theme.accent
+    Rectangle { width: parent.width; height: 1; color: Theme.line }
+
+    BarText {
+      text: Qt.formatDate(clock.date, "MMMM")
+      color: Theme.dim
+      font { pixelSize: Theme.fontSize - 2; bold: true }
+    }
+
+    DayOfWeekRow {
+      width: parent.width
+      delegate: BarText {
+        required property var model
+        horizontalAlignment: Text.AlignHCenter
+        text: model.shortName
+        color: Theme.dim
+        font.pixelSize: Theme.fontSize - 2
       }
+    }
 
-      MonthGrid {
-        width: parent.width
-        month: clock.date.getMonth()
-        year: clock.date.getFullYear()
-        delegate: BarText {
-          required property var model
-          horizontalAlignment: Text.AlignHCenter
-          text: model.day
-          opacity: model.month === clock.date.getMonth() ? 1 : 0.35
-          color: model.today ? Theme.accent : Theme.fg
-          font.bold: model.today
+    MonthGrid {
+      id: grid
+      width: parent.width
+      month: clock.date.getMonth()
+      year: clock.date.getFullYear()
+      delegate: Rectangle {
+        id: day
+        required property var model
+        // MonthGrid sizes cells from the delegate's implicit size; zero hides them.
+        implicitWidth: 40
+        implicitHeight: 28
+        // Today gets the same solid accent as the active scale pill.
+        color: model.today ? Theme.accent : "transparent"
+
+        BarText {
+          anchors.centerIn: parent
+          text: day.model.day
+          opacity: day.model.month === grid.month ? 1 : 0.35
+          color: day.model.today ? Theme.bg : Theme.fg
+          font.bold: day.model.today
         }
       }
     }

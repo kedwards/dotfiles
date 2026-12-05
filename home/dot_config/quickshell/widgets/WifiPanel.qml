@@ -38,10 +38,7 @@ PanelButton {
   }
 
   icon: current ? bars(current.signalStrength) : wired ? "󰈀" : "󰤮"
-  onClicked: {
-    popup.visible = !popup.visible
-    if (!popup.visible) root.asking = null
-  }
+  onClicked: popup.visible = !popup.visible
 
   // Scan only while the panel is open and Wi-Fi is on.
   Binding {
@@ -56,6 +53,8 @@ PanelButton {
     id: popup
     bar: root.bar
     button: root
+    // However it closes (button, click outside, another panel), drop a half-typed password.
+    onVisibleChanged: if (!visible) root.asking = null
 
     PanelHero {
       icon: root.icon

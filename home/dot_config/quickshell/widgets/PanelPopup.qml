@@ -4,7 +4,10 @@
 // padding, 380px wide) and the placement under its bar button live here once.
 // It is a layer-shell PanelWindow, not a PopupWindow: popups attached to the bar
 // never receive keyboard input, and the Wi-Fi panel needs it for passwords.
+// One panel at a time: opening one closes the bar's other open panel, and a
+// click anywhere outside the panel and the bar closes it.
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import QtQuick
 import ".."
@@ -12,19 +15,23 @@ import ".."
 PanelWindow {
   id: popup
   required property var bar     // the bar window it hangs from
-  required property Item button // the bar button it lines up with
+  required property Item button // the bar button it sits under
   default property alias content: list.data
 
   readonly property int pad: 14
+  readonly property int gap: 4
 
   visible: false
   screen: bar.screen
-  // Anchored top-right; the bar's exclusive zone already keeps it below the bar.
-  anchors { top: true; right: true }
+  // Centred under its button, kept on screen; the bar's exclusive zone keeps it below the bar.
+  anchors { top: true; left: true }
   // mapToItem isn't reactive; reading `visible` re-runs it on every open.
   margins {
-    top: 4
-    right: visible ? bar.width - button.mapToItem(null, button.width, 0).x : 0
+    top: gap
+    left: visible
+        ? Math.max(gap, Math.min(bar.width - implicitWidth - gap,
+            button.mapToItem(null, button.width / 2, 0).x - implicitWidth / 2))
+        : 0
   }
   exclusionMode: ExclusionMode.Normal
   exclusiveZone: 0
@@ -32,6 +39,20 @@ PanelWindow {
   WlrLayershell.namespace: "panel"
   // OnDemand: the panel gets keys only once clicked, so opening it never steals typing.
   WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+  onVisibleChanged: {
+    if (!visible) return
+    if (bar.openPopup && bar.openPopup !== popup) bar.openPopup.visible = false
+    bar.openPopup = popup
+  }
+
+  // The bar is part of the grab, so clicking its buttons still works (and
+  // clicking another panel's button switches panels via openPopup above).
+  HyprlandFocusGrab {
+    active: popup.visible
+    windows: [popup, popup.bar]
+    onCleared: popup.visible = false
+  }
 
   implicitWidth: list.width + pad * 2
   implicitHeight: list.implicitHeight + pad * 2

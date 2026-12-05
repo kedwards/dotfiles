@@ -17,6 +17,8 @@ PanelWindow {
   implicitHeight: Theme.barHeight
   color: Theme.bg
 
+  property var openPopup: null // the PanelPopup currently open on this bar
+
   Row {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
