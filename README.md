@@ -33,7 +33,7 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply kedwards
 ### Debian with Hyprland
 
 -   In the Debian installer, leave every desktop environment unticked and keep your user in the `sudo` group (leave the root password empty, or `usermod -aG sudo <user>` as root). The package scripts use `sudo apt-get`.
--   Choose `hyprland` at the **Desktop** prompt. Logging in on tty1 then starts Hyprland.
+-   Choose `hyprland` at the **Desktop** prompt. Logging in on tty1 then starts Hyprland. Hyprland and Quickshell only exist in Debian testing (forky), so the system must be on forky; the debian-sysinit ISO installs it.
 -   If Wi-Fi was set up during install, it lives in `/etc/network/interfaces` and NetworkManager won't manage it, so the bar's Wi-Fi panel can't connect. Comment out the Wi-Fi stanza (keep `lo`), then reboot: the installer's `wpa_supplicant` (`ifup@<wifi>.service`) keeps holding the card until then, and NetworkManager reports Wi-Fi as unavailable. Reconnect from the panel or `nmtui`.
 
 ## Daily Usage
