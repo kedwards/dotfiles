@@ -66,27 +66,10 @@ PanelButton {
               : root.current ? `Connected · ${Math.round(root.current.signalStrength * 100)}%`
               : "Not connected"
 
-      // On/off switch, same as the Bluetooth panel's.
-      Rectangle {
+      PanelSwitch {
         visible: root.wifi !== null
-        implicitWidth: 34
-        implicitHeight: 18
-        radius: 9
-        color: root.on ? Theme.accent : "transparent"
-        border { width: 1; color: root.on ? Theme.accent : Theme.dim }
-
-        Rectangle {
-          width: 12; height: 12; radius: 6
-          anchors.verticalCenter: parent.verticalCenter
-          x: root.on ? parent.width - width - 3 : 3
-          color: root.on ? Theme.bg : Theme.dim
-          Behavior on x { NumberAnimation { duration: 120 } }
-        }
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: Networking.wifiEnabled = !root.on
-        }
+        checked: root.on
+        onToggled: Networking.wifiEnabled = !root.on
       }
     }
 
