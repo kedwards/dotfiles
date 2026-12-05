@@ -1,0 +1,10 @@
+{{ if eq .desktop "hyprland" -}}
+#!/bin/bash
+# Dark GTK apps (Thunar, file pickers) to match the bar, as Omarchy does.
+# On Wayland GTK reads these GSettings keys, not ~/.config/gtk-3.0/settings.ini.
+set -eu
+
+gsettings set org.gnome.desktop.interface gtk-theme "Adwaita-dark"
+gsettings set org.gnome.desktop.interface color-scheme "prefer-dark"
+gsettings set org.gnome.desktop.interface icon-theme "Adwaita"
+{{ end -}}
