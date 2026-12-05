@@ -45,8 +45,12 @@ PanelWindow {
     if (!visible) return
     if (bar.openPopup && bar.openPopup !== popup) bar.openPopup.visible = false
     bar.openPopup = popup
-    keys.forceActiveFocus()
+    refocus()
   }
+
+  // Give the keyboard back to the panel, e.g. after a focused field hides
+  // (a hidden item drops focus, and then Esc would reach nothing).
+  function refocus() { keys.forceActiveFocus() }
 
   // The bar is part of the grab, so clicking its buttons still works (and
   // clicking another panel's button switches panels via openPopup above).

@@ -122,7 +122,7 @@ PanelButton {
           color: Theme.fg
           font { family: Theme.font; pixelSize: Theme.fontSize }
           clip: true
-          onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
+          onVisibleChanged: if (visible) { text = ""; forceActiveFocus() } else popup.refocus()
           onAccepted: {
             root.failure = ""
             root.asking.connectWithPsk(text)
