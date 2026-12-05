@@ -1,0 +1,27 @@
+{{ if and .is_debian (eq .desktop "hyprland") -}}
+#!/bin/bash
+# Graphical login: greetd shows the Quickshell greeter (home/.greeter) in cage,
+# which starts Hyprland. Re-runs when the greeter or Theme.qml changes.
+# Takes effect at next boot: restarting greetd would end the running session.
+set -eu
+
+sudo install -d /etc/greetd/quickshell
+sudo tee /etc/greetd/quickshell/shell.qml >/dev/null <<'EOF'
+{{ include ".greeter/shell.qml" }}
+EOF
+sudo tee /etc/greetd/quickshell/Theme.qml >/dev/null <<'EOF'
+{{ include "dot_config/quickshell/Theme.qml" }}
+EOF
+
+# VT 7 is Debian's default for greetd; the consoles on tty1-6 stay as a fallback.
+sudo tee /etc/greetd/config.toml >/dev/null <<'EOF'
+[terminal]
+vt = 7
+
+[default_session]
+command = "env GREETER_USER={{ .chezmoi.username }} QT_WAYLAND_DISABLE_WINDOWDECORATION=1 cage -s -- quickshell -p /etc/greetd/quickshell"
+user = "_greetd"
+EOF
+
+sudo systemctl enable greetd
+{{ end -}}

@@ -1,0 +1,1 @@
+../dot_config/quickshell/Theme.qml

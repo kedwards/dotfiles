@@ -29,7 +29,7 @@ PanelWindow {
       { icon: "󰍹", label: "Screensaver", run: ["quickshell", "ipc", "call", "screensaver", "start"] },
       { icon: "󰒲", label: "Suspend", run: ["systemctl", "suspend"] },
       ...(canHibernate ? [{ icon: "󰜗", label: "Hibernate", run: ["systemctl", "hibernate"] }] : []),
-      // Ends the session; Hyprland was exec'd from the TTY1 login shell, so this returns to the login prompt.
+      // Ends the session; greetd then shows the login screen again (a console login returns to its prompt).
       { icon: "󰍃", label: "Logout", run: ["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""] },
       { icon: "󰜉", label: "Reboot", run: ["systemctl", "reboot"] },
       { icon: "󰐥", label: "Shutdown", run: ["systemctl", "poweroff"] },
