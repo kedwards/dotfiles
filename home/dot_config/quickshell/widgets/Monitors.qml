@@ -77,30 +77,11 @@ PanelButton {
             Repeater {
               model: root.scales
 
-              // Omarchy's pill: faint fill, brighter on hover, solid when active.
-              Rectangle {
-                id: pill
+              PanelPill {
                 required property real modelData
-                readonly property bool active: mon.modelData.scale === modelData
-                implicitWidth: label.implicitWidth + 20
-                implicitHeight: label.implicitHeight + 12
-                color: Qt.rgba(Theme.fg.r, Theme.fg.g, Theme.fg.b,
-                               active ? 0.18 : pillArea.containsMouse ? 0.08 : 0.04)
-                border { width: 1; color: Qt.rgba(Theme.fg.r, Theme.fg.g, Theme.fg.b, active ? 1 : 0.4) }
-
-                BarText {
-                  id: label
-                  anchors.centerIn: parent
-                  text: `${pill.modelData}x`
-                  font.pixelSize: Theme.fontSize - 2
-                }
-                MouseArea {
-                  id: pillArea
-                  anchors.fill: parent
-                  hoverEnabled: true
-                  cursorShape: Qt.PointingHandCursor
-                  onClicked: root.setScale(mon.modelData, pill.modelData)
-                }
+                text: `${modelData}x`
+                active: mon.modelData.scale === modelData
+                onClicked: root.setScale(mon.modelData, modelData)
               }
             }
           }

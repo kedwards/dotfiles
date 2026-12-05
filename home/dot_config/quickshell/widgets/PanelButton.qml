@@ -1,16 +1,17 @@
 // Lesson 12: one component, many buttons. An icon that highlights on hover and
 // emits clicked(mouse); each use decides what a click does. The menu button
-// and the Monitors, Bluetooth and Wi-Fi panels all use it.
+// and the Monitors, Bluetooth, Wi-Fi and Battery panels all use it.
 import QtQuick
 import ".."
 
 BarText {
   id: root
   property string icon
+  readonly property alias hovered: area.containsMouse
   signal clicked(var mouse)
 
   text: icon
-  color: area.containsMouse ? Theme.accent : Theme.fg
+  color: hovered ? Theme.accent : Theme.fg
 
   MouseArea {
     id: area

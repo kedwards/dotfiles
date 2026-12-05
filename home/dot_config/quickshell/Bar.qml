@@ -48,7 +48,7 @@ PanelWindow {
     BluetoothPanel { bar: bar }
     WifiPanel { bar: bar }
     Audio {}
-    Battery {}
+    Battery { bar: bar }
     Tray { bar: bar }
   }
 }
