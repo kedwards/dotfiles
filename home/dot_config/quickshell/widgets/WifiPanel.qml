@@ -113,6 +113,50 @@ PanelButton {
       }
     }
 
+    // One password field for the whole panel, outside the Repeaters: scan results
+    // rebuild the rows, and a field inside a row lost its text on every rebuild.
+    Column {
+      visible: root.asking !== null
+      width: parent.width
+      spacing: 6
+
+      BarText {
+        width: parent.width
+        elide: Text.ElideRight
+        text: `Password for ${root.asking?.name ?? ""}` + (root.failure ? ` (failed: ${root.failure})` : "")
+        color: Theme.dim
+        font { pixelSize: Theme.fontSize - 2; bold: true }
+      }
+      Rectangle {
+        width: parent.width
+        height: psk.implicitHeight + 14
+        color: "transparent"
+        border { width: 1; color: Theme.accent }
+
+        TextInput {
+          id: psk
+          anchors { left: parent.left; right: parent.right; margins: 10; verticalCenter: parent.verticalCenter }
+          echoMode: TextInput.Password
+          color: Theme.fg
+          font { family: Theme.font; pixelSize: Theme.fontSize }
+          clip: true
+          onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
+          onAccepted: {
+            root.failure = ""
+            root.asking.connectWithPsk(text)
+            root.asking = null
+          }
+          Keys.onEscapePressed: root.asking = null
+        }
+        BarText {
+          visible: psk.text === ""
+          text: "Enter to connect, Esc to cancel"
+          color: Theme.dim
+          anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
+        }
+      }
+    }
+
     BarText {
       visible: !root.on || root.networks.length === 0
       width: parent.width
@@ -213,35 +257,5 @@ PanelButton {
       }
     }
 
-    // Password field: Enter connects, Escape cancels.
-    Rectangle {
-      visible: root.asking === row.net
-      width: parent.width
-      height: psk.implicitHeight + 14
-      color: "transparent"
-      border { width: 1; color: Theme.accent }
-
-      TextInput {
-        id: psk
-        anchors { left: parent.left; right: parent.right; margins: 10; verticalCenter: parent.verticalCenter }
-        echoMode: TextInput.Password
-        color: Theme.fg
-        font { family: Theme.font; pixelSize: Theme.fontSize }
-        clip: true
-        onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
-        onAccepted: {
-          root.failure = ""
-          row.net.connectWithPsk(text)
-          root.asking = null
-        }
-        Keys.onEscapePressed: root.asking = null
-      }
-      BarText {
-        visible: psk.text === ""
-        text: "Password"
-        color: Theme.dim
-        anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
-      }
-    }
   }
 }
