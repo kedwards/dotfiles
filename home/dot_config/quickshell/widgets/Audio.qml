@@ -44,9 +44,7 @@ PanelButton {
     if (mouse.button === Qt.RightButton) toggleMute(sink)
     else popup.visible = !popup.visible
   }
-  WheelHandler {
-    onWheel: event => root.setVolume(root.sink, Math.max(0, Math.min(1, root.volume + (event.angleDelta.y > 0 ? 0.05 : -0.05))))
-  }
+  onWheeled: wheel => setVolume(sink, Math.max(0, Math.min(1, volume + (wheel.angleDelta.y > 0 ? 0.05 : -0.05))))
 
   PanelPopup {
     id: popup

@@ -9,6 +9,7 @@ BarText {
   property string icon
   readonly property alias hovered: area.containsMouse
   signal clicked(var mouse)
+  signal wheeled(var wheel) // scroll on the icon (Sound uses it for volume)
 
   text: icon
   color: hovered ? Theme.accent : Theme.fg
@@ -19,5 +20,6 @@ BarText {
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton | Qt.RightButton
     onClicked: mouse => root.clicked(mouse)
+    onWheel: wheel => root.wheeled(wheel)
   }
 }
