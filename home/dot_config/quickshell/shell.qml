@@ -29,4 +29,6 @@ ShellRoot {
 
   // One launcher; Hyprland opens it on the focused monitor.
   Launcher {}
+  SystemMenu {}
+  Screensaver {}
 }

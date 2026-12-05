@@ -23,12 +23,12 @@ PanelWindow {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 8 // same gap as between workspace numbers
-    // Left click: app launcher (same as Alt+Space). Right click: terminal.
+    // Left click: system menu (Apps opens the launcher). Right click: terminal.
     PanelButton {
       icon: "󰀻"
       onClicked: mouse => Quickshell.execDetached(mouse.button === Qt.RightButton
         ? ["foot"]
-        : ["quickshell", "ipc", "call", "launcher", "toggle"])
+        : ["quickshell", "ipc", "call", "menu", "toggle"])
     }
     Workspaces {}
   }

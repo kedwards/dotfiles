@@ -65,6 +65,9 @@ hl.config({
 -- Snappy: short animations, no workspace slide.
 hl.animation({ leaf = "workspaces", enabled = false })
 
+-- The system menu's About (fastfetch in foot) floats centered, like Omarchy's.
+hl.window_rule({ name = "about", match = { class = "^about$" }, float = true, center = true })
+
 -- Omarchy-style bindings.
 bind("ALT + RETURN", terminal)
 bind("ALT + SPACE", launcher)
