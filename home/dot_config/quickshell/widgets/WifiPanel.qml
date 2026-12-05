@@ -122,17 +122,16 @@ PanelButton {
           color: Theme.fg
           font { family: Theme.font; pixelSize: Theme.fontSize }
           clip: true
-          onVisibleChanged: if (visible) { text = ""; forceActiveFocus() } else popup.refocus()
+          onVisibleChanged: if (visible) { text = ""; forceActiveFocus() }
           onAccepted: {
             root.failure = ""
             root.asking.connectWithPsk(text)
             root.asking = null
           }
-          Keys.onEscapePressed: root.asking = null
         }
         BarText {
           visible: psk.text === ""
-          text: "Enter to connect, Esc to cancel"
+          text: "Enter to connect, Esc to close"
           color: Theme.dim
           anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
         }

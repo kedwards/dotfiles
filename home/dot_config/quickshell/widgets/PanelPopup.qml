@@ -45,12 +45,14 @@ PanelWindow {
     if (!visible) return
     if (bar.openPopup && bar.openPopup !== popup) bar.openPopup.visible = false
     bar.openPopup = popup
-    refocus()
   }
 
-  // Give the keyboard back to the panel, e.g. after a focused field hides
-  // (a hidden item drops focus, and then Esc would reach nothing).
-  function refocus() { keys.forceActiveFocus() }
+  // Window-wide, so it fires whatever item inside has (or has lost) focus;
+  // a Keys handler missed Esc after the Wi-Fi password field hid.
+  Shortcut {
+    sequence: "Escape"
+    onActivated: popup.visible = false
+  }
 
   // The bar is part of the grab, so clicking its buttons still works (and
   // clicking another panel's button switches panels via openPopup above).
@@ -70,20 +72,11 @@ PanelWindow {
     border { width: 2; color: Theme.accent }
   }
 
-  // Keys bubble up from whatever has focus inside (e.g. the Wi-Fi password
-  // field handles Esc itself first), so an unhandled Esc lands here.
-  FocusScope {
-    id: keys
-    anchors.fill: parent
-    focus: true
-    Keys.onEscapePressed: popup.visible = false
-
-    Column {
-      id: list
-      x: popup.pad
-      y: popup.pad
-      width: 380
-      spacing: 12
-    }
+  Column {
+    id: list
+    x: popup.pad
+    y: popup.pad
+    width: 380
+    spacing: 12
   }
 }
