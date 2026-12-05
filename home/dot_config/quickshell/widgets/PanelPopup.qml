@@ -5,7 +5,7 @@
 // It is a layer-shell PanelWindow, not a PopupWindow: popups attached to the bar
 // never receive keyboard input, and the Wi-Fi panel needs it for passwords.
 // One panel at a time: opening one closes the bar's other open panel, and a
-// click anywhere outside the panel and the bar closes it.
+// click anywhere outside the panel and the bar closes it, and so does Esc.
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
@@ -37,13 +37,15 @@ PanelWindow {
   exclusiveZone: 0
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.namespace: "panel"
-  // OnDemand: the panel gets keys only once clicked, so opening it never steals typing.
-  WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+  // Exclusive while open so Esc (and the Wi-Fi password field) work without a
+  // click first; any click outside closes the panel and returns the keyboard.
+  WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   onVisibleChanged: {
     if (!visible) return
     if (bar.openPopup && bar.openPopup !== popup) bar.openPopup.visible = false
     bar.openPopup = popup
+    keys.forceActiveFocus()
   }
 
   // The bar is part of the grab, so clicking its buttons still works (and
@@ -64,11 +66,20 @@ PanelWindow {
     border { width: 2; color: Theme.accent }
   }
 
-  Column {
-    id: list
-    x: popup.pad
-    y: popup.pad
-    width: 380
-    spacing: 12
+  // Keys bubble up from whatever has focus inside (e.g. the Wi-Fi password
+  // field handles Esc itself first), so an unhandled Esc lands here.
+  FocusScope {
+    id: keys
+    anchors.fill: parent
+    focus: true
+    Keys.onEscapePressed: popup.visible = false
+
+    Column {
+      id: list
+      x: popup.pad
+      y: popup.pad
+      width: 380
+      spacing: 12
+    }
   }
 }
