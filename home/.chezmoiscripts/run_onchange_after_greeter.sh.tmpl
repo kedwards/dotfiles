@@ -23,5 +23,11 @@ command = "env GREETER_USER={{ .chezmoi.username }} QT_WAYLAND_DISABLE_WINDOWDEC
 user = "_greetd"
 EOF
 
+# greetd builds the session environment from PAM alone, and Debian's
+# /etc/pam.d/greetd (unlike login's) never reads the system locale: without
+# this the session runs with no LANG, i.e. the C locale.
+pam_locale='session required pam_env.so readenv=1 envfile=/etc/default/locale'
+grep -qxF "$pam_locale" /etc/pam.d/greetd || echo "$pam_locale" | sudo tee -a /etc/pam.d/greetd >/dev/null
+
 sudo systemctl enable greetd
 {{ end -}}
