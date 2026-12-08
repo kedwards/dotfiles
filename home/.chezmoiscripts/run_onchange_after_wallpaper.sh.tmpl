@@ -1,0 +1,8 @@
+{{ if eq .desktop "hyprland" -}}
+#!/bin/bash
+# Show the bundled wallpaper on a fresh machine; a wallpaper chosen with
+# `wallpaper` afterwards is left alone.
+set -eu
+
+[ -e "$HOME/.local/state/wallpaper" ] || "$HOME/.local/bin/wallpaper" both "$HOME/Pictures/wallpapers/1-cosmic.jpg"
+{{ end -}}
