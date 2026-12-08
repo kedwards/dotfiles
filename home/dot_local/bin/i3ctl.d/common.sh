@@ -19,8 +19,12 @@ Usage: i3ctl <command>
 Commands:
   lock
   brightness
+  audio
+  workspace
+  display
+  power
+  keys
   cleanup
   doctor
-  workspace
 EOF
 }

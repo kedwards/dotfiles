@@ -1,8 +1,7 @@
-#!/usr/bin/bash
+#!/usr/bin/env bash
 # Nerd Fonts Management
 
-# Font management aliases
-alias fonts='fc-cache -f -v'
+# Font management aliases (the `fonts` command itself lives in ~/.local/bin)
 alias inf='install_nerd_font'
 alias rnf='remove_nerd_font'
 alias lnf='list_installed_fonts'
@@ -205,3 +204,16 @@ remove_nerd_font() {
 
 	echo "[SUCCESS] Font '$font' removed successfully!"
 }
+
+# Direct execution: fonts {install|remove|list}. Sourcing still defines the aliases.
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	case "${1:-}" in
+	install) install_nerd_font ;;
+	remove) remove_nerd_font ;;
+	list) list_installed_fonts ;;
+	*)
+		echo "Usage: fonts {install|remove|list}" >&2
+		exit 2
+		;;
+	esac
+fi

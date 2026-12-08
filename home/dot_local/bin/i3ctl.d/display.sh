@@ -9,9 +9,12 @@ display_cmd() {
 		die "Display control via xrandr not supported on Wayland"
 	fi
 
-	# Helper to check output existence
+	# Helper to check output existence. Read once: piping into grep -q under
+	# pipefail can fail spuriously when xrandr gets SIGPIPE.
+	local xrandr_query
+	xrandr_query="$(xrandr --query)"
 	has_output() {
-		xrandr --query | grep -q "^$1 connected"
+		grep -q "^$1 connected" <<<"$xrandr_query"
 	}
 
 	case "${1:-}" in

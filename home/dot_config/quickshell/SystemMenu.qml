@@ -14,7 +14,7 @@ PanelWindow {
   visible: false
 
   readonly property int rowHeight: 34
-  property bool canHibernate: false // Hibernate needs swap and resume set up; logind knows
+  property bool canHibernate: false // set from logind's CanHibernate below
 
   // Info-only rows (no run/menu) are shown but can't be picked.
   readonly property var menus: ({
@@ -35,6 +35,18 @@ PanelWindow {
       { icon: "󰐥", label: "Shutdown", run: ["systemctl", "poweroff"] },
     ],
   })
+
+  // CanHibernate is a logind method returning "yes"/"no"; hibernate also needs
+  // swap and resume configured, which is what the method checks.
+  Process {
+    running: true
+    command: ["busctl", "call", "org.freedesktop.login1", "/org/freedesktop/login1",
+              "org.freedesktop.login1.Manager", "CanHibernate"]
+    stdout: StdioCollector {
+      onStreamFinished: root.canHibernate = text.includes("yes")
+    }
+  }
+
   property var path: ["root"] // menu stack; the last one is shown
   readonly property var rows: menus[path[path.length - 1]]
 

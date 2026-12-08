@@ -21,5 +21,7 @@ Mod+Shift+N       New workspace
 ────────────────────────────
 XF86AudioMute     Mute audio
 XF86AudioMicMute  Mute microphone
-Mod+P             Power menu
+Mod+P             Switch audio output
+Mod+Shift+E       Power menu
+Mod+Shift+P       Power profile
 Mod+Z             Show keys

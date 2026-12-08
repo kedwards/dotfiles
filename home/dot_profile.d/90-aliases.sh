@@ -3,7 +3,7 @@ __load_docker_tools() {
 	unset -f __load_docker_tools
 }
 
-alias dpp='__load_docker_tools; pull_push_image'
+alias dpp='__load_docker_tools; pull_push'
 alias l='ls -laF'
 
 up() {
@@ -67,3 +67,6 @@ if command -v docker &>/dev/null; then
 		docker inspect -f "{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}" "$1"
 	}
 fi
+
+# Nerd Font helpers: inf, rnf, lnf
+[ -r "$HOME/.local/bin/fonts" ] && source "$HOME/.local/bin/fonts"

@@ -11,7 +11,7 @@ local function bind(keys, action, opts)
   hl.bind(keys, action, opts)
 end
 
--- Proxmox VM display: picks 1024x768 at 2x scale on its own.
+-- Proxmox VM display: 1920x1080@60 at 1x scale.
 hl.monitor({ output = "Virtual-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
 
 hl.env("XCURSOR_SIZE", "24")
@@ -108,5 +108,5 @@ bind("XF86AudioPlay", "playerctl play-pause", { locked = true })
 bind("XF86AudioNext", "playerctl next", { locked = true })
 bind("XF86AudioPrev", "playerctl previous", { locked = true })
 
-bind("ALT + SHIFT + Q", "firefox-esr")
+bind("ALT + SHIFT + Q", "command -v firefox-esr >/dev/null 2>&1 && exec firefox-esr || exec firefox")
 bind("ALT + K", "~/.local/bin/hypr-keybinds")

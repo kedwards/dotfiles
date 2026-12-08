@@ -1,5 +1,3 @@
-*/*lock.json
-
 {{ if not .is_debian }}
 .profile.d
 .profile.d/**

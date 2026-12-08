@@ -75,7 +75,7 @@ doctor_cmd() {
 	fi
 
 	# --------------------------------------------------
-	section "Audio controls (20-input-media.conf)"
+	section "Audio controls (20-media.conf)"
 	if have pactl; then
 		ok "pactl available"
 		if pactl info >/dev/null 2>&1; then
@@ -85,12 +85,6 @@ doctor_cmd() {
 		fi
 	else
 		err "pactl missing (install pipewire-pulse or pulseaudio)"
-	fi
-
-	if have i3status; then
-		ok "i3status installed"
-	else
-		warn "i3status missing (volume refresh)"
 	fi
 
 	# --------------------------------------------------
@@ -140,11 +134,6 @@ doctor_cmd() {
 		ok "i3blocks installed"
 	else
 		warn "i3blocks missing"
-	fi
-	if have i3status; then
-		ok "i3status installed"
-	else
-		warn "i3status missing"
 	fi
 
 	# --------------------------------------------------

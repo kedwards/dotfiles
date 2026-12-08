@@ -31,6 +31,10 @@ get_registry() {
 }
 
 pull_push() {
+	if [[ $# -lt 2 ]]; then
+		usage >&2
+		return 1
+	fi
 	local cmd="$1"
 	local image="${2,,}"
 	local registry
@@ -54,30 +58,35 @@ clone_image() {
 }
 
 ensure_completion() {
-	local shell="$SHELL_TYPE"
+	local shell="${SHELL_TYPE:-$(basename "${SHELL:-bash}")}"
 	local file
 
 	case "$shell" in
 	bash) file="$HOME/.local/share/bash-completion/completions/docker" ;;
 	zsh)
 		file="$HOME/.docker/completions/_docker"
-		mkdir -p "$HOME/.docker/completions"
 		;;
+	*) return 0 ;;
 	esac
 
 	if [ ! -f "$file" ] || [ "$file" -ot "$(command -v docker)" ]; then
+		mkdir -p "$(dirname "$file")"
 		docker completion "$shell" >"$file"
 	fi
 }
 
-case "${1:-}" in
-pull | push)
-	pull_push "$@"
-	;;
-clone)
-	clone_image "$2" "$3" "$4"
-	;;
-*)
-	usage
-	;;
-esac
+# Sourcing defines the functions only; running the file dispatches.
+if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
+	ensure_completion
+	case "${1:-}" in
+	pull | push)
+		pull_push "$@"
+		;;
+	clone)
+		clone_image "$2" "$3" "$4"
+		;;
+	*)
+		usage
+		;;
+	esac
+fi

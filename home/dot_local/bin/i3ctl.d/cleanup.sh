@@ -22,6 +22,6 @@ cleanup_cmd() {
 		fi
 	}
 
-	# sockets, processes, logs...
 	# TODO: implement cleanup logic that calls run()
+	die "cleanup is not implemented yet"
 }

@@ -3,7 +3,7 @@
   alias = !git config --get-regexp alias | sed -re 's/alias\\.(\\S*)\\s(.*)$/\\1 = \\2/g'
 
   # run a command in all repo folders
-  all = "!f() { ls | xargs -I{} git -C {} $1; }; f"
+  all = "!f() { for d in */; do git -C \"$d\" \"$@\"; done; }; f"
 
   # Show all branches
   ba = branch -a
@@ -112,8 +112,8 @@
   whitespace = cr-at-eol
 
 [credential]
-  # external helper to be called when a username or password credential
-  helper = store
+  # in-memory cache; `store` writes credentials in plaintext to ~/.git-credentials
+  helper = cache --timeout=3600
 
 [diff]
   # Use better, descriptive initials (c, i, w) instead of a/b.
