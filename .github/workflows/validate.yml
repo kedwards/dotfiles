@@ -42,7 +42,7 @@ jobs:
 
       - name: Dry run
         run: |
-          chezmoi init --source . --promptChoice "Desktop=${{ matrix.desktop }}"
+          chezmoi init --source . --promptChoice "Desktop=${{ matrix.desktop }}" --promptBool "Work machine=false"
           chezmoi apply --dry-run --source .
 
   lua:

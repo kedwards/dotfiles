@@ -3,6 +3,9 @@
 # i3 desktop; re-runs whenever this package list changes
 set -eu
 
+{{ if .is_ubuntu -}}
+sudo add-apt-repository -y universe
+{{ end -}}
 sudo apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	acpi \
@@ -12,7 +15,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	dmenu \
 	dunst \
 	feh \
-	firefox-esr \
+	{{ if .is_ubuntu }}firefox{{ else }}firefox-esr{{ end }} \
 	flameshot \
 	fontconfig \
 	gvfs \
@@ -26,7 +29,8 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	network-manager \
 	network-manager-applet \
 	pavucontrol \
-	pulseaudio \
+	pipewire-audio \
+	pulseaudio-utils \
 	rofi \
 	scrot \
 	sysstat \

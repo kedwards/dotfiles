@@ -4,6 +4,10 @@
 .config/starship.toml
 {{ end }}
 
+{{ if not .work }}
+.local/bin/reach
+{{ end }}
+
 {{ if ne .desktop "i3" }}
 .config/i3
 .config/i3/**
