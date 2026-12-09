@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Pick an image from ~/Pictures/wallpapers for the desktop, the lock screen, or both.
-#   wallpaper [desktop|lock|both] [FILE|none]   (no FILE: choose with fuzzel)
+#   wallpaper [desktop|lock|both] [FILE|none]   (no FILE: choose with rofi)
 #   wallpaper none                              (clear both; the background colour shows)
 set -eu
 
@@ -23,7 +23,7 @@ elif [ $# -ge 2 ]; then
 	file="$(realpath "$2")"
 else
 	name="$(find "$DIR" -maxdepth 1 -type f \( -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.png' \) -printf '%f\n' | sort |
-		fuzzel --dmenu --prompt="Wallpaper ($target): ")" || exit 0
+		rofi -dmenu -i -p "Wallpaper ($target)")" || exit 0
 	file="$DIR/$name"
 fi
 [ "$file" = none ] || [ -f "$file" ] || {

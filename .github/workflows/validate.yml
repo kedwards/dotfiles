@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        desktop: [none, i3, hyprland]
+        desktop: [none, i3, hyprland, both]
     steps:
       - uses: actions/checkout@v7
 

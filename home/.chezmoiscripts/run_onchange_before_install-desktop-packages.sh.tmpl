@@ -1,4 +1,4 @@
-{{ if and .is_debian (eq .desktop "i3") -}}
+{{ if and .is_debian .has_i3 -}}
 #!/bin/bash
 # i3 desktop; re-runs whenever this package list changes
 set -eu
@@ -25,7 +25,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	i3status \
 	i3-wm \
 	imagemagick \
-	lightdm \
+	lxpolkit \
 	network-manager \
 	network-manager-applet \
 	pavucontrol \
@@ -40,11 +40,9 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	x11-xserver-utils \
 	xarchiver \
 	xclip \
-	xfce4-terminal \
+	alacritty \
 	xinit \
 	xorg \
 	xss-lock \
 	zenity
-
-sudo systemctl enable lightdm
 {{ end -}}

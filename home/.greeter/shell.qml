@@ -14,6 +14,11 @@ ShellRoot {
 
     property bool busy: false
     property string status: ""
+    // shortcut: always starts on the first session; remembering the last one needs state the _greetd user can write.
+    property var sessions: (Quickshell.env("GREETER_SESSIONS") || "Hyprland").split(",")
+    property int session: 0
+
+    function nextSession(step) { session = (session + step + sessions.length) % sessions.length }
 
     function login() {
       if (busy || user.text === "") return
@@ -40,7 +45,7 @@ ShellRoot {
       function onError(error) { root.fail(error) }
       // An interactive login shell, like logging in on a console: ~/.bashrc loads ~/.profile.d (PATH, mise, ssh agent).
       // greetd joins these with spaces into `sh -c "exec …"`, so no argument may contain a space.
-      function onReadyToLaunch() { Greetd.launch(["bash", "-lic", "start-hyprland"]) }
+      function onReadyToLaunch() { Greetd.launch(["bash", "-lic", root.sessions[root.session] === "i3" ? "start-i3" : "start-hyprland"]) }
     }
 
     SystemClock { id: clock; precision: SystemClock.Minutes }
@@ -101,6 +106,8 @@ ShellRoot {
           KeyNavigation.tab: user
           onAccepted: root.login()
           onTextEdited: root.status = ""
+          Keys.onUpPressed: root.nextSession(-1)
+          Keys.onDownPressed: root.nextSession(1)
 
           Text {
             anchors.centerIn: parent
@@ -117,6 +124,16 @@ ShellRoot {
         text: root.status || (Greetd.available ? "Type your password and press Enter" : "greetd not running · preview only")
         color: root.status ? Theme.urgent : Theme.dim
         font { family: Theme.font; pixelSize: Theme.fontSize }
+      }
+
+      // Session picker: click it, or press Up/Down in the password field.
+      Text {
+        anchors.horizontalCenter: parent.horizontalCenter
+        visible: root.sessions.length > 1
+        text: `‹ ${root.sessions[root.session]} ›`
+        color: Theme.accent
+        font { family: Theme.font; pixelSize: Theme.fontSize + 2 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.nextSession(1) }
       }
     }
   }

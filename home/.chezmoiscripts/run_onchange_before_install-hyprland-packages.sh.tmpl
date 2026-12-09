@@ -1,4 +1,4 @@
-{{ if and .is_debian (eq .desktop "hyprland") -}}
+{{ if and .is_debian .has_hyprland -}}
 #!/bin/bash
 # Hyprland + quickshell desktop; re-runs whenever this package list changes
 set -eu
@@ -10,14 +10,12 @@ sudo apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	bluez \
 	brightnessctl \
-	cage \
 	cliphist \
 	fastfetch \
 	{{ if .is_ubuntu }}firefox{{ else }}firefox-esr{{ end }} \
 	fonts-jetbrains-mono \
-	foot \
-	fuzzel \
-	greetd \
+	alacritty \
+	rofi \
 	grim \
 	hypridle \
 	gnome-themes-extra-data \
@@ -31,9 +29,9 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	power-profiles-daemon \
 	upower \
 	hyprlock \
-	hyprpolkitagent \
+	lxpolkit \
 	jq \
-	mako-notifier \
+	dunst \
 	network-manager \
 	playerctl \
 	qml6-module-qtquick-layouts \

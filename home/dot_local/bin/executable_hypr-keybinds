@@ -11,4 +11,4 @@ hyprctl binds -j | jq -r '
       + "  →  "
       + (if .description != "" then .description
          else (.dispatcher | sub("^HL\\.Dispatcher\\((?<d>.*)\\)$"; "\(.d)")) end)
-' | fuzzel --dmenu --prompt="Keybinds: " --width=60
+' | rofi -dmenu -i -p Keybinds -theme-str 'window { width: 60em; }'

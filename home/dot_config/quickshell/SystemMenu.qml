@@ -21,7 +21,7 @@ PanelWindow {
     root: [
       { icon: "󰀻", label: "Apps", run: ["quickshell", "ipc", "call", "launcher", "toggle"] },
       // Like Omarchy's About: fastfetch in a floating terminal (Hyprland rule on app-id "about"); any key closes it.
-      { icon: "󰋽", label: "About", run: ["foot", "--app-id=about", "--window-size-chars=100x26", "bash", "-c", "fastfetch; read -rsn1"] },
+      { icon: "󰋽", label: "About", run: ["alacritty", "--class", "about", "-o", "window.dimensions.columns=100", "-o", "window.dimensions.lines=26", "-e", "bash", "-c", "fastfetch; read -rsn1"] },
       { icon: "󰐥", label: "System", menu: "system" },
     ],
     system: [

@@ -16,8 +16,8 @@ PanelWindow {
   readonly property int rowHeight: 34
 
   // Desktop entry ids (file name minus .desktop) never shown: Debian's leftover Vim
-  // (only vim-tiny is installed), Thunar's extra tools, foot's server mode.
-  readonly property var hidden: ["vim", "thunar-bulk-rename", "thunar-settings", "thunar-volman-settings", "footclient", "foot-server"]
+  // (only vim-tiny is installed), Thunar's extra tools.
+  readonly property var hidden: ["vim", "thunar-bulk-rename", "thunar-settings", "thunar-volman-settings"]
 
   // Visible apps matching the search, by name.
   readonly property var apps: {
@@ -37,7 +37,7 @@ PanelWindow {
   function launch(app) {
     if (!app) return
     // execute() ignores Terminal=true, so terminal apps (btop, vim) need a terminal around them.
-    if (app.runInTerminal) Quickshell.execDetached(["foot", "-e", ...app.command])
+    if (app.runInTerminal) Quickshell.execDetached(["alacritty", "-e", ...app.command])
     else app.execute()
     visible = false
   }

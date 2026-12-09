@@ -1,9 +1,20 @@
-{{ if and .is_debian (eq .desktop "hyprland") -}}
+{{ if and .is_debian (ne .desktop "none") -}}
+{{- $sessions := list -}}
+{{- if .has_hyprland }}{{ $sessions = append $sessions "Hyprland" }}{{ end -}}
+{{- if .has_i3 }}{{ $sessions = append $sessions "i3" }}{{ end -}}
 #!/bin/bash
-# Graphical login: greetd shows the Quickshell greeter (home/.greeter) in cage,
-# which starts Hyprland. Re-runs when the greeter or Theme.qml changes.
+# Graphical login for every desktop: greetd shows the Quickshell greeter
+# (home/.greeter) in cage, which starts the chosen session ({{ join ", " $sessions }}).
+# Re-runs when the greeter or Theme.qml changes.
 # Takes effect at next boot: restarting greetd would end the running session.
 set -eu
+
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+	cage \
+	fonts-jetbrains-mono \
+	greetd \
+	qml6-module-qtquick-layouts \
+	quickshell
 
 sudo install -d /etc/greetd/quickshell
 sudo tee /etc/greetd/quickshell/shell.qml >/dev/null <<'EOF'
@@ -19,7 +30,7 @@ sudo tee /etc/greetd/config.toml >/dev/null <<'EOF'
 vt = 7
 
 [default_session]
-command = "env GREETER_USER={{ .chezmoi.username }} QT_WAYLAND_DISABLE_WINDOWDECORATION=1 cage -s -- quickshell -p /etc/greetd/quickshell"
+command = "env GREETER_USER={{ .chezmoi.username }} GREETER_SESSIONS={{ join "," $sessions }} QT_WAYLAND_DISABLE_WINDOWDECORATION=1 cage -s -- quickshell -p /etc/greetd/quickshell"
 user = "_greetd"
 EOF
 
@@ -29,5 +40,6 @@ EOF
 pam_locale='session required pam_env.so readenv=1 envfile=/etc/default/locale'
 grep -qxF "$pam_locale" /etc/pam.d/greetd || echo "$pam_locale" | sudo tee -a /etc/pam.d/greetd >/dev/null
 
-sudo systemctl enable greetd
+# --force takes display-manager.service over from LightDM/SDDM if one was enabled.
+sudo systemctl enable --force greetd
 {{ end -}}

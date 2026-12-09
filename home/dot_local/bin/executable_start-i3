@@ -1,0 +1,4 @@
+#!/bin/sh
+# Starts i3 from the greetd greeter. startx runs X on greetd's VT (XDG_VTNR);
+# -keeptty keeps X on that VT so logind treats it as the session.
+exec startx /usr/bin/i3 -- -keeptty

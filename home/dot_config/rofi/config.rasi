@@ -1,0 +1,61 @@
+// Hyprland menus (rofi -dmenu), styled like Omarchy's menu in Tokyo Night (same as quickshell/Theme.qml).
+// i3's rofi calls pass their own -config/-theme from ~/.config/i3/rofi, which replace this.
+configuration {
+  font: "JetBrains Mono 11";
+}
+
+* {
+  bg: #1a1b26;
+  fg: #c0caf5;
+  accent: #7aa2f7;
+  dim: #565f89;
+  background-color: transparent;
+  text-color: @fg;
+}
+
+window {
+  width: 36em;
+  background-color: @bg;
+  border: 2px;
+  border-color: @fg;
+  padding: 14px 20px;
+}
+
+mainbox {
+  spacing: 10px;
+  children: [inputbar, listview];
+}
+
+inputbar {
+  spacing: 8px;
+  children: [prompt, entry];
+}
+
+prompt {
+  text-color: @accent;
+}
+
+entry {
+  placeholder-color: @dim;
+}
+
+listview {
+  lines: 10;
+  fixed-height: false;
+  scrollbar: false;
+}
+
+element {
+  padding: 2px 0;
+}
+
+// Selected row: foreground at 8% behind accent text, as in Omarchy's menu.
+element selected {
+  background-color: #c0caf514;
+  text-color: @accent;
+}
+
+element-text {
+  text-color: inherit;
+  highlight: bold #7aa2f7;
+}

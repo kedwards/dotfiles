@@ -11,8 +11,11 @@ encryption = "gpg"
     is_ubuntu = {{ and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") }}
     is_debian = {{ and (eq .chezmoi.os "linux") (or (eq .chezmoi.osRelease.id "debian") (has "debian" (splitList " " (get .chezmoi.osRelease "idLike" | default "")))) }}
     work = {{ promptBoolOnce . "work" "Work machine" false }}
-{{- $desktop := ternary "i3" "none" (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "debian") (get . "enable_desktop" | default false)) }}
-    desktop = {{ promptChoiceOnce . "desktop" "Desktop" (list "none" "i3" "hyprland") $desktop | quote }}
+{{- $default := ternary "i3" "none" (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "debian") (get . "enable_desktop" | default false)) }}
+{{- $desktop := promptChoiceOnce . "desktop" "Desktop" (list "none" "i3" "hyprland" "both") $default }}
+    desktop = {{ $desktop | quote }}
+    has_i3 = {{ has $desktop (list "i3" "both") }}
+    has_hyprland = {{ has $desktop (list "hyprland" "both") }}
     is_arch = {{ and (eq .chezmoi.os "linux") (or (eq .chezmoi.osRelease.id "arch") (has "arch" (splitList " " (get .chezmoi.osRelease "idLike" | default "")))) }}
 
 [edit]

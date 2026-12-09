@@ -1,4 +1,4 @@
-{{ if and .is_debian (eq .desktop "hyprland") -}}
+{{ if and .is_debian .has_hyprland -}}
 #!/bin/bash
 # Dark GTK apps (Thunar, file pickers) to match the bar, as Omarchy does.
 # On Wayland GTK reads these GSettings keys, not ~/.config/gtk-3.0/settings.ini.

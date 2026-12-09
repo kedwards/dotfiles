@@ -27,7 +27,7 @@ PanelWindow {
     PanelButton {
       icon: "󰀻"
       onClicked: mouse => Quickshell.execDetached(mouse.button === Qt.RightButton
-        ? ["foot"]
+        ? ["alacritty"]
         : ["quickshell", "ipc", "call", "menu", "toggle"])
     }
     Workspaces {}

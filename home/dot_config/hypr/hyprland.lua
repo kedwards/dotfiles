@@ -1,5 +1,5 @@
 -- Lean Hyprland config (native Lua API, Hyprland 0.56+).
-local terminal = "foot"
+local terminal = "alacritty"
 local launcher = "quickshell ipc call launcher toggle"
 
 local function bind(keys, action, opts)
@@ -21,9 +21,9 @@ hl.env("GDK_BACKEND", "wayland,x11,*")
 
 hl.on("hyprland.start", function()
   hl.exec_cmd("quickshell")
-  hl.exec_cmd("mako")
+  hl.exec_cmd("dunst")
   hl.exec_cmd("hypridle")
-  hl.exec_cmd("systemctl --user start hyprpolkitagent")
+  hl.exec_cmd("lxpolkit")
   hl.exec_cmd("wl-paste --watch cliphist store")
 end)
 
@@ -65,7 +65,7 @@ hl.config({
 -- Snappy: short animations, no workspace slide.
 hl.animation({ leaf = "workspaces", enabled = false })
 
--- The system menu's About (fastfetch in foot) floats centered, like Omarchy's.
+-- The system menu's About (fastfetch in alacritty) floats centered, like Omarchy's.
 hl.window_rule({ name = "about", match = { class = "^about$" }, float = true, center = true })
 
 -- Omarchy-style bindings.
@@ -76,7 +76,7 @@ bind("ALT + T", hl.dsp.window.float({ action = "toggle" }))
 bind("ALT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
 bind("ALT + J", hl.dsp.layout("togglesplit"))
 bind("ALT + ESCAPE", "hyprlock")
-bind("ALT + CTRL + V", "cliphist list | fuzzel --dmenu | cliphist decode | wl-copy")
+bind("ALT + CTRL + V", "cliphist list | rofi -dmenu -p Clipboard | cliphist decode | wl-copy")
 bind("PRINT", 'grim -g "$(slurp)" - | wl-copy')
 bind("SHIFT + PRINT", "grim - | wl-copy")
 

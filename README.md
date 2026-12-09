@@ -39,8 +39,10 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply kedwards
 ### Ubuntu Server with i3 or Hyprland
 
 -   Install Ubuntu Server with no extras, then `sudo apt update && sudo apt upgrade -y` and run the First Run command above. Ubuntu takes the Debian path; the package scripts enable `universe` and swap in Ubuntu package names.
--   Choose `i3` or `hyprland` at the **Desktop** prompt, and answer **Work machine** (`work` in the chezmoi data) to include work-only files.
--   i3 logs in through LightDM, Hyprland through greetd. Disable any other display manager first (`sudo systemctl disable sddm`).
+-   Choose `i3`, `hyprland` or `both` at the **Desktop** prompt, and answer **Work machine** (`work` in the chezmoi data) to include work-only files.
+-   Every desktop logs in through the greetd greeter, which replaces any other display manager (LightDM, SDDM). With `both`, pick the session under the password field (click it, or press Up/Down).
+
+To change the desktop on an existing machine: `chezmoi init --prompt` (answer the prompts again), `chezmoi apply`, then reboot.
 
 ## Daily Usage
 
