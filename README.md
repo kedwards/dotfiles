@@ -36,15 +36,15 @@ sh -c "$(curl -fsLS get.chezmoi.io)" -- init --apply kedwards
 -   Choose `hyprland` at the **Desktop** prompt. Logging in on tty1 then starts Hyprland. Hyprland and Quickshell only exist in Debian testing (forky), so the system must be on forky; the debian-sysinit ISO installs it.
 -   If Wi-Fi was set up during install, it lives in `/etc/network/interfaces` and NetworkManager won't manage it, so the bar's Wi-Fi panel can't connect. Comment out the Wi-Fi stanza (keep `lo`), then reboot: the installer's `wpa_supplicant` (`ifup@<wifi>.service`) keeps holding the card until then, and NetworkManager reports Wi-Fi as unavailable. Reconnect from the panel or `nmtui`.
 
-### Ubuntu Server with i3
+### Ubuntu Server
 
 -   Install Ubuntu Server with no extras, then `sudo apt update && sudo apt upgrade -y` and run the First Run command above. Ubuntu takes the Debian path; the package scripts enable `universe` and swap in Ubuntu package names.
--   Ubuntu is i3 only: its Hyprland (26.04: 0.53) is older than `hyprland.lua` needs and it has no Quickshell. The **Desktop** prompt offers `none` or `i3`, and a saved `hyprland`/`both` is treated as `i3`.
+-   Hyprland needs Ubuntu 26.10 or later. 26.04 is i3 only: its Hyprland (0.53) is older than `hyprland.lua` needs and it has no Quickshell, so the **Desktop** prompt offers `none` or `i3` and a saved `hyprland`/`both` is treated as `i3`.
 -   Answer **Work machine** (`work` in the chezmoi data) to include work-only files.
 
 ### Login screen
 
--   Every desktop logs in through greetd, which replaces any other display manager (LightDM, SDDM): the Quickshell greeter on Debian, tuigreet on Ubuntu. With `both`, pick the session under the password field (click it, or press Up/Down).
+-   Every desktop logs in through greetd, which replaces any other display manager (LightDM, SDDM): the Quickshell greeter, or tuigreet on Ubuntu 26.04 (no Quickshell). With `both`, pick the session under the password field (click it, or press Up/Down).
 
 To change the desktop on an existing machine: `chezmoi init --prompt` (answer the prompts again), `chezmoi apply`, then reboot.
 

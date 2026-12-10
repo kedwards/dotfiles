@@ -1,15 +1,18 @@
 {{ if and .is_debian .has_hyprland -}}
 #!/bin/bash
-# Hyprland + quickshell desktop (Debian only, see .chezmoi.toml.tmpl); re-runs whenever this package list changes
+# Hyprland + quickshell desktop (Debian, Ubuntu 26.10+: see .chezmoi.toml.tmpl); re-runs whenever this package list changes
 set -eu
 
+{{ if .is_ubuntu -}}
+sudo add-apt-repository -y universe
+{{ end -}}
 sudo apt-get update
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	bluez \
 	brightnessctl \
 	cliphist \
 	fastfetch \
-	firefox-esr \
+	{{ if .is_ubuntu }}firefox{{ else }}firefox-esr{{ end }} \
 	fonts-jetbrains-mono \
 	alacritty \
 	rofi \

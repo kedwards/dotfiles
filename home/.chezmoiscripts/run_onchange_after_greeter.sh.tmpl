@@ -4,12 +4,12 @@
 {{- if .has_i3 }}{{ $sessions = append $sessions "i3" }}{{ end -}}
 #!/bin/bash
 # Login for every desktop through greetd, starting the chosen session ({{ join ", " $sessions }}).
-# Debian: the Quickshell greeter (home/.greeter) in cage. Ubuntu has no quickshell, so tuigreet.
+# The Quickshell greeter (home/.greeter) in cage; tuigreet where there is no quickshell (Ubuntu 26.04).
 # Re-runs when the greeter or Theme.qml changes.
 # Takes effect at next boot: restarting greetd would end the running session.
 set -eu
 
-{{ if .is_ubuntu -}}
+{{ if not .hyprland_supported -}}
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y greetd tuigreet
 
 # VT 7, as on Debian; the consoles on tty1-6 stay as a fallback.
