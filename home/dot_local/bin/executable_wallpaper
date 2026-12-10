@@ -36,5 +36,9 @@ mkdir -p "$STATE"
 [ "$target" = lock ] || link "$STATE/wallpaper"
 [ "$target" = desktop ] || link "$STATE/lock-wallpaper"
 
-# The bar's shell draws the desktop wallpaper; tell it to re-read the link (gone = no image).
+# Hyprland: the bar's shell draws the desktop wallpaper; tell it to re-read the link (gone = no image).
 [ "$target" = lock ] || quickshell ipc call wallpaper reload >/dev/null 2>&1 || true
+# i3 (X11): set the root window now; 10-autostart.conf does the same at login.
+if [ "$target" != lock ] && [ -n "${DISPLAY:-}" ] && [ -z "${WAYLAND_DISPLAY:-}" ]; then
+	feh --no-fehbg --bg-fill "$STATE/wallpaper" 2>/dev/null || xsetroot -solid '#1a1b26'
+fi

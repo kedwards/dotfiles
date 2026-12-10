@@ -25,5 +25,8 @@
 .config/rofi
 .config/rofi/**
 .local/bin/hypr-keybinds
+{{ end }}
+
+{{ if eq .desktop "none" }}
 .local/bin/wallpaper
 {{ end }}
