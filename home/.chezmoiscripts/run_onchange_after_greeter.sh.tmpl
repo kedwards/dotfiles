@@ -3,12 +3,26 @@
 {{- if .has_hyprland }}{{ $sessions = append $sessions "Hyprland" }}{{ end -}}
 {{- if .has_i3 }}{{ $sessions = append $sessions "i3" }}{{ end -}}
 #!/bin/bash
-# Graphical login for every desktop: greetd shows the Quickshell greeter
-# (home/.greeter) in cage, which starts the chosen session ({{ join ", " $sessions }}).
+# Login for every desktop through greetd, starting the chosen session ({{ join ", " $sessions }}).
+# Debian: the Quickshell greeter (home/.greeter) in cage. Ubuntu has no quickshell, so tuigreet.
 # Re-runs when the greeter or Theme.qml changes.
 # Takes effect at next boot: restarting greetd would end the running session.
 set -eu
 
+{{ if .is_ubuntu -}}
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y greetd tuigreet
+
+# VT 7, as on Debian; the consoles on tty1-6 stay as a fallback.
+# bash -lic, like the Quickshell greeter: ~/.bashrc loads ~/.profile.d (PATH, mise, ssh agent).
+sudo tee /etc/greetd/config.toml >/dev/null <<'EOF'
+[terminal]
+vt = 7
+
+[default_session]
+command = "tuigreet --time --remember --cmd 'bash -lic start-i3'"
+user = "_greetd"
+EOF
+{{ else -}}
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	cage \
 	fonts-jetbrains-mono \
@@ -33,7 +47,7 @@ vt = 7
 command = "env GREETER_USER={{ .chezmoi.username }} GREETER_SESSIONS={{ join "," $sessions }} QT_WAYLAND_DISABLE_WINDOWDECORATION=1 cage -s -- quickshell -p /etc/greetd/quickshell"
 user = "_greetd"
 EOF
-
+{{ end }}
 # greetd builds the session environment from PAM alone, and Debian's
 # /etc/pam.d/greetd (unlike login's) never reads the system locale: without
 # this the session runs with no LANG, i.e. the C locale.

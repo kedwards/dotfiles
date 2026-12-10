@@ -8,11 +8,15 @@ encryption = "gpg"
     name = "Kevin Edwards"
     email = "kedwards@kevinedwards.ca"
     signkey = "75D91F9BAF5B9B62D44AE831284D94AD535D10B1"
-    is_ubuntu = {{ and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") }}
+{{- $is_ubuntu := and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "ubuntu") }}
+    is_ubuntu = {{ $is_ubuntu }}
     is_debian = {{ and (eq .chezmoi.os "linux") (or (eq .chezmoi.osRelease.id "debian") (has "debian" (splitList " " (get .chezmoi.osRelease "idLike" | default "")))) }}
     work = {{ promptBoolOnce . "work" "Work machine" false }}
 {{- $default := ternary "i3" "none" (and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "debian") (get . "enable_desktop" | default false)) }}
-{{- $desktop := promptChoiceOnce . "desktop" "Desktop" (list "none" "i3" "hyprland" "both") $default }}
+{{- /* Ubuntu is i3 only: its Hyprland (26.04: 0.53) is older than hyprland.lua needs, and it has no quickshell. */}}
+{{- $choices := ternary (list "none" "i3") (list "none" "i3" "hyprland" "both") $is_ubuntu }}
+{{- $desktop := promptChoiceOnce . "desktop" "Desktop" $choices $default }}
+{{- if and $is_ubuntu (has $desktop (list "hyprland" "both")) }}{{ $desktop = "i3" }}{{ end }}
     desktop = {{ $desktop | quote }}
     has_i3 = {{ has $desktop (list "i3" "both") }}
     has_hyprland = {{ has $desktop (list "hyprland" "both") }}

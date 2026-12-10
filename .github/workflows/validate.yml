@@ -30,12 +30,17 @@ jobs:
   chezmoi:
     name: Chezmoi (desktop=${{ matrix.desktop }})
     runs-on: ubuntu-latest
+    # Debian, not the Ubuntu runner: on Ubuntu the config turns hyprland/both into i3.
+    container: debian:testing
     strategy:
       fail-fast: false
       matrix:
         desktop: [none, i3, hyprland, both]
     steps:
       - uses: actions/checkout@v7
+
+      - name: Install curl
+        run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl
 
       - name: Install chezmoi
         run: sh -c "$(curl -fsLS get.chezmoi.io)" -- -b /usr/local/bin
