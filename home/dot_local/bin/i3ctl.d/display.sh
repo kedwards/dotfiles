@@ -26,6 +26,9 @@ display_cmd() {
 		elif has_output DP-3-2 && has_output DP-3-3; then
 			log "Home setup detected (DP-3-2 + DP-3-3)"
 			"$HOME/.screenlayout/home.sh"
+		elif has_output DP-1-2 && has_output DP-1-3; then
+			log "Desk setup detected (DP-1-2 + DP-1-3)"
+			display_cmd desk
 		elif has_output eDP-1; then
 			log "Laptop-only setup detected"
 			display_cmd laptop
@@ -54,7 +57,7 @@ display_cmd() {
 		xrandr \
 			--output DP-1-2 --primary --mode 1920x1080 --pos 0x0 --rotate normal \
 			--output DP-1-3 --mode 1920x1080 --pos 1920x0 --rotate normal \
-			--output eDP-1 --mode 2560x1600 --pos 960x1080 --rotate normal
+			--output eDP-1 --mode 1920x1080 --pos 960x1080 --rotate normal
 		;;
 	laptop)
 		# Laptop only
