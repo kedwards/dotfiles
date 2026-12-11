@@ -115,6 +115,16 @@
   # in-memory cache; `store` writes credentials in plaintext to ~/.git-credentials
   helper = cache --timeout=3600
 
+# GitHub over HTTPS: use the gh CLI's token (gh auth login). The empty helper
+# clears the cache helper above for these hosts. Calls gh by name so mise
+# upgrades don't break it, unlike `gh auth setup-git`'s absolute path.
+[credential "https://github.com"]
+  helper =
+  helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+  helper =
+  helper = !gh auth git-credential
+
 [diff]
   # Use better, descriptive initials (c, i, w) instead of a/b.
   algorithm = histogram
