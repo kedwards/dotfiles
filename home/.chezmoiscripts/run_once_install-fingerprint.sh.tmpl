@@ -1,0 +1,18 @@
+{{ if and .is_debian (ne .desktop "none") -}}
+#!/bin/bash
+# Fingerprint login (greetd, sudo, screen lock) through fprintd and PAM.
+# Only on machines with a USB reader from a vendor libfprint supports.
+# Enrolling is interactive, so it is left to the user: fprintd-enroll.
+set -eu
+
+# Synaptics, Goodix, Elan, Validity, Egis, FocalTech, FPC.
+vendors='06cb|27c6|04f3|138a|1c7a|2808|10a5'
+grep -qsxE "$vendors" /sys/bus/usb/devices/*/idVendor || exit 0
+
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y fprintd libpam-fprintd
+
+# Adds pam_fprintd to common-auth: greetd and sudo try the finger, then fall back to the password.
+sudo pam-auth-update --enable fprintd
+
+echo "Fingerprint reader set up; enroll a finger with: fprintd-enroll"
+{{ end -}}
