@@ -16,8 +16,8 @@ PanelWindow {
   readonly property int rowHeight: 34
 
   // Desktop entry ids (file name minus .desktop) never shown: Debian's leftover Vim
-  // (only vim-tiny is installed), Thunar's extra tools.
-  readonly property var hidden: ["vim", "thunar-bulk-rename", "thunar-settings", "thunar-volman-settings"]
+  // (only vim-tiny is installed).
+  readonly property var hidden: ["vim"]
 
   // Visible apps matching the search, by name.
   readonly property var apps: {

@@ -116,11 +116,6 @@ doctor_cmd() {
 	else
 		warn "firefox missing"
 	fi
-	if have thunar; then
-		ok "thunar installed"
-	else
-		warn "thunar missing"
-	fi
 
 	if have i3-sensible-terminal; then
 		ok "i3-sensible-terminal available"

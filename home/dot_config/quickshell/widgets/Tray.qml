@@ -1,4 +1,4 @@
-// Lesson 10: the system tray (1Password, Slack, Discord, nm-applet...).
+// Lesson 10: the system tray (Slack, Discord, nm-applet...).
 // Left click activates the app; right click opens the app's own menu,
 // attached to the bar window.
 import Quickshell

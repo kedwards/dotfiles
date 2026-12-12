@@ -21,8 +21,7 @@ aur_install() {
 	rm -rf "$dir"
 }
 
-# 1Password's AUR packages verify against its signing key
+# 1Password's AUR package verifies against its signing key
 curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | gpg --import
 aur_install 1password-cli
-aur_install 1password
 {{ end -}}
