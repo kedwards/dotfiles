@@ -23,6 +23,30 @@ up() {
 	cd "$path" || return
 }
 
+# Load SSH keys stored in 1Password into the running ssh-agent, for use without
+# the 1Password desktop app. Signs in to the op CLI first if needed.
+#   opssh             load every "SSH Key" item
+#   opssh <title>...  load only the named items
+if command -v op &>/dev/null; then
+	opssh() {
+		local items id vault title want match loaded=0
+		op whoami &>/dev/null || eval "$(op signin)" || return
+		items="$(op item list --categories "SSH Key" --format json)" || return
+		while IFS=$'\t' read -r id vault title; do
+			match=$((!$#))
+			for want in "$@"; do
+				[[ "$title" == "$want" ]] && match=1
+			done
+			((match)) || continue
+			if op read "op://$vault/$id/private key?ssh-format=openssh" | ssh-add -q -; then
+				echo "Added: $title"
+				((loaded++))
+			fi
+		done < <(jq -r '.[] | [.id, .vault.id, .title] | @tsv' <<<"$items")
+		((loaded)) || { echo "No SSH keys loaded" >&2; return 1; }
+	}
+fi
+
 alias awsl='aws --endpoint-url http://localhost:4566 --profile floci'
 
 if command -v docker &>/dev/null; then
