@@ -19,6 +19,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	{{ if .is_ubuntu }}firefox{{ else }}firefox-esr{{ end }} \
 	flameshot \
 	fontconfig \
+	fonts-jetbrains-mono \
 	gvfs \
 	i3 \
 	i3blocks \
@@ -30,6 +31,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	network-manager \
 	network-manager-applet \
 	pavucontrol \
+	polybar \
 	pipewire-audio \
 	power-profiles-daemon \
 	pulseaudio-utils \

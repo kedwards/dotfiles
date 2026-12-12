@@ -138,6 +138,11 @@ doctor_cmd() {
 	else
 		warn "i3blocks missing"
 	fi
+	if have polybar; then
+		ok "polybar installed"
+	else
+		warn "polybar missing"
+	fi
 
 	# --------------------------------------------------
 	section "Cleanup tooling"

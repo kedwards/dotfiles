@@ -13,6 +13,8 @@
 .config/autorandr/**
 .config/i3
 .config/i3/**
+.config/polybar
+.config/polybar/**
 .local/bin/i3ctl
 .local/bin/start-i3
 .local/bin/i3ctl.d
