@@ -47,4 +47,8 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	xorg \
 	xss-lock \
 	zenity
+
+# brightnessctl 0.5 writes /sys/class/backlight directly, which only the
+# video group may do (brightness keys, polybar scroll). Takes effect at next login.
+id -nG "$USER" | grep -qw video || sudo usermod -aG video "$USER"
 {{ end -}}
