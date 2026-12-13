@@ -18,8 +18,11 @@ keys_list() {
 		/\{[[:space:]]*$/ { depth++; next }
 		/^[[:space:]]*\}/ { depth--; next }
 		depth == 0 && $1 == "bindsym" {
-			key = $2
-			$1 = $2 = ""
+			# Skip bindsym flags (--whole-window, --release, ...) to reach the key.
+			i = 2
+			while ($i ~ /^--/) i++
+			key = $i
+			for (j = 1; j <= i; j++) $j = ""
 			cmd = $0
 			sub(/^[[:space:]]+/, "", cmd)
 			gsub(/--no-startup-id /, "", cmd)
@@ -29,6 +32,8 @@ keys_list() {
 			gsub(/Return/, "Enter", key)
 			gsub(/semicolon/, ";", key)
 			gsub(/grave/, "`", key)
+			gsub(/button4/, "ScrollUp", key)
+			gsub(/button5/, "ScrollDown", key)
 			if (heading != shown) {
 				printf "── %s ──\n", heading
 				shown = heading

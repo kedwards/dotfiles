@@ -36,6 +36,8 @@ hl.config({
     gaps_in = 5,
     gaps_out = 10,
     border_size = 2,
+    resize_on_border = true, -- drag borders between tiled windows to resize, as in i3
+    extend_border_grab_area = 10, -- px outside the 2px border that still grabs it
     layout = "dwindle",
     col = {
       active_border = "rgb(7aa2f7)",
@@ -171,6 +173,12 @@ bind("SHIFT + PRINT", "grim - | wl-copy")
 -- Mouse: mod+drag moves, mod+right-drag resizes (floating_modifier).
 bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "drag to move" })
 bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "drag to resize" })
+-- mod+scroll resizes the window under the pointer (focus follows the mouse); Shift: height.
+-- 50px is about i3's 5 ppt step on this screen.
+bind(mod .. " + mouse_up", hl.dsp.window.resize({ x = 50, y = 0, relative = true }), "grow width")
+bind(mod .. " + mouse_down", hl.dsp.window.resize({ x = -50, y = 0, relative = true }), "shrink width")
+bind(mod .. " + SHIFT + mouse_up", hl.dsp.window.resize({ x = 0, y = 50, relative = true }), "grow height")
+bind(mod .. " + SHIFT + mouse_down", hl.dsp.window.resize({ x = 0, y = -50, relative = true }), "shrink height")
 
 -- Volume, brightness, media. mod+PageUp/PageDown/End for keyboards without
 -- media keys; mod+volume keys step by 1%.
