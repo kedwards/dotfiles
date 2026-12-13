@@ -41,6 +41,7 @@ Commands:
   bluetooth
   network
   system
+  herdr
   workspace
   display
   power

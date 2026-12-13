@@ -34,6 +34,10 @@ system)
 	source "$BASE_DIR/system.sh"
 	system_cmd "$@"
 	;;
+herdr)
+	source "$BASE_DIR/herdr.sh"
+	herdr_cmd "$@"
+	;;
 workspace)
 	source "$BASE_DIR/workspace.sh"
 	workspace_cmd "$@"
