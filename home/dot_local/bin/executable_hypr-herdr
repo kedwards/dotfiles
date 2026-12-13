@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Focus the herdr terminal if one is open, else open Alacritty attached to the
+# persistent herdr session. The Hyprland twin of `i3ctl herdr` (mod+shift+Return).
+set -eu
+
+if hyprctl clients -j | jq -e 'any(.[]; .class == "herdr")' >/dev/null; then
+	exec hyprctl dispatch 'hl.dsp.focus({ window = "class:^herdr$" })'
+fi
+
+# Drop herdr's pane variables, or herdr refuses to start when this runs from
+# inside a herdr pane ("nested herdr is disabled").
+for var in $(compgen -e | grep '^HERDR_'); do unset "$var"; done
+exec alacritty --class herdr --title herdr -e herdr

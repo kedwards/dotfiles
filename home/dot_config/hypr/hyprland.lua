@@ -89,6 +89,8 @@ local panel = "quickshell ipc call panel toggle "
 bind(mod .. " + RETURN", terminal)
 bind(mod .. " + D", launcher)
 bind(mod .. " + B", "command -v firefox-esr >/dev/null 2>&1 && exec firefox-esr || exec firefox")
+-- herdr (main multiplexer): focus it, or open it attached to the session
+bind(mod .. " + SHIFT + RETURN", "~/.local/bin/hypr-herdr")
 bind(mod .. " + CTRL + V", "cliphist list | rofi -dmenu -p Clipboard | cliphist decode | wl-copy")
 
 -- Focus and move, vim-style j k l ; plus arrows (30-navigation.conf)
