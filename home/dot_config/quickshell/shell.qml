@@ -24,7 +24,7 @@ ShellRoot {
     Bar {}
   }
 
-  // `quickshell ipc call panel toggle audio|wifi|bluetooth|power|system|monitors`
+  // `quickshell ipc call panel toggle audio|wifi|bluetooth|power|fingerprint|system|monitors`
   // (Hyprland keybinds): opens that panel on the focused monitor's bar.
   IpcHandler {
     target: "panel"

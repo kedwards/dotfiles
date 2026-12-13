@@ -1,8 +1,9 @@
 {{ if and .is_debian (ne .desktop "none") -}}
 #!/bin/bash
-# Fingerprint login (greetd, sudo, screen lock) through fprintd and PAM.
+# Fingerprint login (greetd), sudo and screen lock through fprintd and PAM.
 # Only on machines with a USB reader from a vendor libfprint supports.
-# Enrolling is interactive, so it is left to the user: fprintd-enroll.
+# Enrolling is interactive, so it is left to the user: the bar's fingerprint
+# panel on Hyprland (widgets/FingerprintPanel.qml), or fprintd-enroll.
 set -eu
 
 # Synaptics, Goodix, Elan, Validity, Egis, FocalTech, FPC.
@@ -14,5 +15,15 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y fprintd libpam-fprintd
 # Adds pam_fprintd to common-auth: greetd and sudo try the finger, then fall back to the password.
 sudo pam-auth-update --enable fprintd
 
-echo "Fingerprint reader set up; enroll a finger with: fprintd-enroll"
+# hyprlock reads the finger itself (fprintd over D-Bus, alongside the password
+# field), so its password check must not go through pam_fprintd as well: with
+# it, Enter would wait for the reader first. hyprlock.conf uses this service.
+sudo tee /etc/pam.d/hyprlock-password >/dev/null <<'EOF'
+# Written by chezmoi (run_once_install-fingerprint.sh): common-auth without pam_fprintd.
+auth	[success=1 default=ignore]	pam_unix.so nullok
+auth	requisite			pam_deny.so
+auth	required			pam_permit.so
+EOF
+
+echo "Fingerprint reader set up; enroll a finger from the bar's fingerprint icon, or with fprintd-enroll"
 {{ end -}}

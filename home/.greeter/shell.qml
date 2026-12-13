@@ -12,7 +12,9 @@ ShellRoot {
     id: root
     color: Theme.bg
 
-    property bool busy: false
+    property bool busy: false      // Enter pressed; waiting on PAM
+    property bool prompted: false  // PAM is waiting for the password
+    property bool finger: false    // pam_fprintd is listening (common-auth on machines with a reader)
     property string status: ""
     // shortcut: always starts on the first session; remembering the last one needs state the _greetd user can write.
     property var sessions: (Quickshell.env("GREETER_SESSIONS") || "Hyprland").split(",")
@@ -20,11 +22,27 @@ ShellRoot {
 
     function nextSession(step) { session = (session + step + sessions.length) % sessions.length }
 
+    // The PAM conversation starts as soon as the greeter shows, not on Enter, so
+    // pam_fprintd (first in common-auth) can log in on a touch with nothing typed.
+    // Without a reader, PAM goes straight to the password prompt and waits there.
+    function start() {
+      if (!Greetd.available || user.text === "") return
+      prompted = false
+      finger = false
+      if (Greetd.state !== GreetdState.Inactive) Greetd.cancelSession()
+      Greetd.createSession(user.text)
+    }
+
+    // Enter: answer the password prompt, or, while pam_fprintd still holds the
+    // conversation (up to its 10 s timeout), answer it as soon as it comes.
     function login() {
       if (busy || user.text === "") return
       busy = true
       status = ""
-      Greetd.createSession(user.text)
+      if (prompted) {
+        prompted = false
+        Greetd.respond(password.text)
+      } else if (Greetd.state === GreetdState.Inactive) start()
     }
 
     function fail(message) {
@@ -34,14 +52,23 @@ ShellRoot {
       password.forceActiveFocus()
     }
 
+    Component.onCompleted: start()
+
     Connections {
       target: Greetd
       // shortcut: answers every PAM prompt with the password; add a second field if OTP/2FA prompts appear.
       function onAuthMessage(message, error, responseRequired, echoResponse) {
-        if (responseRequired) Greetd.respond(password.text)
-        else if (error) root.status = message
+        if (responseRequired) {
+          if (root.busy) Greetd.respond(password.text)
+          // pam_fprintd timed out (or missed) with nothing typed: start over so a touch still works.
+          else if (root.finger && password.text === "") Qt.callLater(root.start)
+          else { root.prompted = true; root.finger = false }
+        }
+        else if (error) root.status = message // "Failed to match fingerprint", then the password prompt
+        else root.finger = true               // "Place your finger on the fingerprint reader"
       }
-      function onAuthFailure(message) { root.fail("Wrong password") }
+      // callLater: Greetd ends the failed session after this handler returns.
+      function onAuthFailure(message) { root.fail("Wrong password"); Qt.callLater(root.start) }
       function onError(error) { root.fail(error) }
       // An interactive login shell, like logging in on a console: ~/.bashrc loads ~/.profile.d (PATH, mise, ssh agent).
       // greetd joins these with spaces into `sh -c "exec …"`, so no argument may contain a space.
@@ -81,6 +108,7 @@ ShellRoot {
         selectByMouse: true
         KeyNavigation.tab: password
         onAccepted: password.forceActiveFocus()
+        onEditingFinished: if (text !== Greetd.user) root.start() // someone else: start their conversation
       }
 
       Rectangle {
@@ -121,7 +149,9 @@ ShellRoot {
 
       Text {
         anchors.horizontalCenter: parent.horizontalCenter
-        text: root.status || (Greetd.available ? "Type your password and press Enter" : "greetd not running · preview only")
+        text: root.status || (!Greetd.available ? "greetd not running · preview only"
+            : root.finger ? "Type your password, or touch the fingerprint sensor"
+            : "Type your password and press Enter")
         color: root.status ? Theme.urgent : Theme.dim
         font { family: Theme.font; pixelSize: Theme.fontSize }
       }

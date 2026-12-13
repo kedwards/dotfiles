@@ -17,6 +17,9 @@ PanelWindow {
   required property var bar     // the bar window it hangs from
   required property Item button // the bar button it sits under
   default property alias content: list.data
+  // While pinned (a polkit prompt is up), the panel lets go of the keyboard and
+  // clicks elsewhere don't close it, so the password dialog can be used.
+  property bool pinned: false
 
   readonly property int pad: 14
   readonly property int gap: 4
@@ -39,7 +42,7 @@ PanelWindow {
   WlrLayershell.namespace: "panel"
   // Exclusive while open so Esc (and the Wi-Fi password field) work without a
   // click first; any click outside closes the panel and returns the keyboard.
-  WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+  WlrLayershell.keyboardFocus: visible && !pinned ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
   onVisibleChanged: {
     if (!visible) return
@@ -57,7 +60,7 @@ PanelWindow {
   // The bar is part of the grab, so clicking its buttons still works (and
   // clicking another panel's button switches panels via openPopup above).
   HyprlandFocusGrab {
-    active: popup.visible
+    active: popup.visible && !popup.pinned
     windows: [popup, popup.bar]
     onCleared: popup.visible = false
   }
