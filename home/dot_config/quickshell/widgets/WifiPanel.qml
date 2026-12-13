@@ -12,6 +12,7 @@ import ".."
 PanelButton {
   id: root
   required property var bar
+  function toggle() { popup.visible = !popup.visible } // keybinds, via Bar.togglePanel
 
   readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
   readonly property bool wired: Networking.devices.values.some(d => d.type === DeviceType.Wired && d.connected)

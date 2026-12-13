@@ -2,10 +2,13 @@
 local terminal = "alacritty"
 local launcher = "quickshell ipc call launcher toggle"
 
+-- bind(keys, action, opts_or_description): commands describe themselves;
+-- dispatchers need a description or hyprctl binds (and SUPER+Z) shows an id.
 local function bind(keys, action, opts)
+  if type(opts) == "string" then opts = { description = opts } end
   if type(action) == "string" then
     opts = opts or {}
-    opts.description = opts.description or action -- hyprctl binds only shows Lua dispatchers by id
+    opts.description = opts.description or action
     action = hl.dsp.exec_cmd(action)
   end
   hl.bind(keys, action, opts)
@@ -60,6 +63,7 @@ hl.config({
     focus_on_activate = true,
   },
   cursor = { hide_on_key_press = true },
+  binds = { movefocus_cycles_groupfirst = true }, -- focus left/right walks a group's tabs, like i3 tabbed
 })
 
 -- Snappy: short animations, no workspace slide.
@@ -70,45 +74,118 @@ hl.window_rule({ name = "about", match = { class = "^about$" }, float = true, ce
 -- The bar's system icon opens btop the same way, at i3's popup size.
 hl.window_rule({ name = "btop", match = { class = "^btop$" }, float = true, size = "1280 800", center = true })
 
--- Omarchy-style bindings.
-bind("ALT + RETURN", terminal)
-bind("ALT + SPACE", launcher)
-bind("ALT + W", hl.dsp.window.close())
-bind("ALT + T", hl.dsp.window.float({ action = "toggle" }))
-bind("ALT + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))
-bind("ALT + J", hl.dsp.layout("togglesplit"))
-bind("ALT + ESCAPE", "hyprlock")
-bind("ALT + CTRL + V", "cliphist list | rofi -dmenu -p Clipboard | cliphist decode | wl-copy")
+-- The mixer opened by SUPER + SHIFT + V, at i3's popup size.
+hl.window_rule({ name = "wiremix", match = { class = "^wiremix$" }, float = true, size = "960 600", center = true })
+
+-- Bindings: the i3 keymap (~/.config/i3/conf.d), so both desktops share muscle
+-- memory. Where Hyprland has no equivalent the i3 key is left unbound and noted.
+local mod = "SUPER"
+local popup = "~/.local/bin/hypr-popup "
+local panel = "quickshell ipc call panel toggle "
+
+-- Apps (50-apps.conf)
+bind(mod .. " + RETURN", terminal)
+bind(mod .. " + D", launcher)
+bind(mod .. " + B", "command -v firefox-esr >/dev/null 2>&1 && exec firefox-esr || exec firefox")
+bind(mod .. " + CTRL + V", "cliphist list | rofi -dmenu -p Clipboard | cliphist decode | wl-copy")
+
+-- Focus and move, vim-style j k l ; plus arrows (30-navigation.conf)
+local directions = {
+  { "J", "LEFT", "l" }, { "K", "DOWN", "d" }, { "L", "UP", "u" }, { "SEMICOLON", "RIGHT", "r" },
+}
+for _, d in ipairs(directions) do
+  for _, key in ipairs({ d[1], d[2] }) do
+    bind(mod .. " + " .. key, hl.dsp.focus({ direction = d[3] }), "focus " .. d[2]:lower())
+    bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ direction = d[3] }), "move " .. d[2]:lower())
+  end
+end
+
+-- Workspaces (40-workspaces.conf). Moving a window doesn't follow it, as in i3.
+for ws = 1, 10 do
+  local key = "code:" .. tostring(ws + 9) -- number row, layout independent
+  bind(mod .. " + " .. key, hl.dsp.focus({ workspace = tostring(ws) }), "workspace " .. ws)
+  bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = tostring(ws), follow = false }), "move to workspace " .. ws)
+end
+bind(mod .. " + TAB", hl.dsp.focus({ workspace = "e+1" }), "workspace next")
+bind(mod .. " + SHIFT + TAB", hl.dsp.focus({ workspace = "e-1" }), "workspace prev")
+bind(mod .. " + GRAVE", hl.dsp.focus({ workspace = "previous" }), "workspace back and forth")
+bind(mod .. " + SHIFT + N", hl.dsp.focus({ workspace = "empty" }), "new workspace (first empty)")
+
+-- Layout and windows (60-modes.conf). Dwindle has no container tree, so
+-- split h/v preselect where the next window opens; tabbed is a window group
+-- (focus left/right walks its tabs). No equivalent: stacking (mod+s), focus parent (mod+a).
+bind(mod .. " + H", hl.dsp.layout("preselect r"), "split horizontal (next window right)")
+bind(mod .. " + V", hl.dsp.layout("preselect d"), "split vertical (next window below)")
+bind(mod .. " + E", hl.dsp.layout("togglesplit"), "toggle split")
+bind(mod .. " + W", hl.dsp.group.toggle(), "tabbed (toggle window group)")
+bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), "fullscreen")
+bind(mod .. " + SHIFT + SPACE", hl.dsp.window.float({ action = "toggle" }), "floating toggle")
+-- focus mode_toggle: jump between the tiled and floating layers.
+bind(mod .. " + SPACE", function()
+  local w = hl.get_active_window()
+  hl.dispatch(hl.dsp.window.cycle_next(w and w.floating and { tiled = true } or { floating = true }))
+end, { description = "focus tiled/floating" })
+bind(mod .. " + SHIFT + MINUS", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }), "move to scratchpad")
+bind(mod .. " + MINUS", hl.dsp.workspace.toggle_special("scratchpad"), "scratchpad show")
+bind(mod .. " + SHIFT + Q", hl.dsp.window.close(), "kill window")
+
+-- Resize mode, i3's keys and step.
+bind(mod .. " + R", hl.dsp.submap("resize"), "resize mode")
+hl.define_submap("resize", function()
+  local steps = {
+    J = { -10, 0, "shrink width" }, LEFT = { -10, 0, "shrink width" },
+    K = { 0, 10, "grow height" }, DOWN = { 0, 10, "grow height" },
+    L = { 0, -10, "shrink height" }, UP = { 0, -10, "shrink height" },
+    SEMICOLON = { 10, 0, "grow width" }, RIGHT = { 10, 0, "grow width" },
+  }
+  for key, s in pairs(steps) do
+    hl.bind(key, hl.dsp.window.resize({ x = s[1], y = s[2], relative = true }),
+      { repeating = true, description = "resize: " .. s[3] })
+  end
+  hl.bind("RETURN", hl.dsp.submap("reset"), { description = "exit resize mode" })
+  hl.bind("ESCAPE", hl.dsp.submap("reset"), { description = "exit resize mode" })
+  hl.bind(mod .. " + R", hl.dsp.submap("reset"), { description = "exit resize mode" })
+end)
+
+-- Session (70-power.conf, 80-binds.conf). i3's in-place restart has no
+-- Hyprland equivalent, so mod+shift+r restarts the bar instead.
+bind(mod .. " + SHIFT + E", "quickshell ipc call menu toggle")
+bind(mod .. " + SHIFT + P", panel .. "power")
+bind(mod .. " + ESCAPE", "hyprlock")
+bind(mod .. " + Z", "~/.local/bin/hypr-keybinds")
+bind(mod .. " + SHIFT + C", hl.dsp.reload_config(), "reload config")
+bind(mod .. " + SHIFT + R", "pkill -x quickshell; sleep 0.5; exec quickshell")
+
+-- Panels and popups (20-media.conf): the bar's panels stand in for i3ctl's rofi menus.
+bind(mod .. " + P", panel .. "audio")
+bind(mod .. " + SHIFT + W", panel .. "wifi")
+bind(mod .. " + SHIFT + B", panel .. "bluetooth")
+bind(mod .. " + SHIFT + V", popup .. "wiremix 'Volume Control' wiremix")
+-- Display layouts (mod+shift+d, XF86Display): i3ctl's menu is xrandr-only; not ported yet.
+
+-- Screenshots: to the clipboard (i3 uses flameshot, which is X11-first).
 bind("PRINT", 'grim -g "$(slurp)" - | wl-copy')
 bind("SHIFT + PRINT", "grim - | wl-copy")
 
-bind("ALT + LEFT", hl.dsp.focus({ direction = "l" }))
-bind("ALT + RIGHT", hl.dsp.focus({ direction = "r" }))
-bind("ALT + UP", hl.dsp.focus({ direction = "u" }))
-bind("ALT + DOWN", hl.dsp.focus({ direction = "d" }))
+-- Mouse: mod+drag moves, mod+right-drag resizes (floating_modifier).
+bind(mod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true, description = "drag to move" })
+bind(mod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true, description = "drag to resize" })
 
-for ws = 1, 10 do
-  local key = "code:" .. tostring(ws + 9) -- number row, layout independent
-  bind("ALT + " .. key, hl.dsp.focus({ workspace = tostring(ws) }))
-  bind("ALT + SHIFT + " .. key, hl.dsp.window.move({ workspace = tostring(ws) }))
-end
-bind("ALT + TAB", hl.dsp.focus({ workspace = "m+1" }))
-bind("ALT + SHIFT + TAB", hl.dsp.focus({ workspace = "m-1" }))
-bind("ALT + S", hl.dsp.workspace.toggle_special("scratchpad"))
-bind("ALT + SHIFT + S", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
-
-bind("ALT + mouse:272", hl.dsp.window.drag(), { mouse = true })
-bind("ALT + mouse:273", hl.dsp.window.resize(), { mouse = true })
-
-bind("XF86AudioRaiseVolume", "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+", { locked = true, repeating = true })
-bind("XF86AudioLowerVolume", "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-", { locked = true, repeating = true })
-bind("XF86AudioMute", "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle", { locked = true })
+-- Volume, brightness, media. mod+PageUp/PageDown/End for keyboards without
+-- media keys; mod+volume keys step by 1%.
+local vol = "wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ "
+local mute = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+bind("XF86AudioRaiseVolume", vol .. "5%+", { locked = true, repeating = true })
+bind("XF86AudioLowerVolume", vol .. "5%-", { locked = true, repeating = true })
+bind(mod .. " + XF86AudioRaiseVolume", vol .. "1%+", { locked = true, repeating = true })
+bind(mod .. " + XF86AudioLowerVolume", vol .. "1%-", { locked = true, repeating = true })
+bind(mod .. " + PAGE_UP", vol .. "5%+", { locked = true, repeating = true })
+bind(mod .. " + PAGE_DOWN", vol .. "5%-", { locked = true, repeating = true })
+bind(mod .. " + END", mute, { locked = true })
+bind("XF86AudioMute", mute, { locked = true })
 bind("XF86AudioMicMute", "wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle", { locked = true })
 bind("XF86MonBrightnessUp", "brightnessctl set 5%+", { locked = true, repeating = true })
 bind("XF86MonBrightnessDown", "brightnessctl set 5%-", { locked = true, repeating = true })
 bind("XF86AudioPlay", "playerctl play-pause", { locked = true })
 bind("XF86AudioNext", "playerctl next", { locked = true })
 bind("XF86AudioPrev", "playerctl previous", { locked = true })
-
-bind("ALT + SHIFT + Q", "command -v firefox-esr >/dev/null 2>&1 && exec firefox-esr || exec firefox")
-bind("ALT + K", "~/.local/bin/hypr-keybinds")

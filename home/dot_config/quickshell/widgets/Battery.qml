@@ -11,6 +11,7 @@ import ".."
 PanelButton {
   id: root
   required property var bar
+  function toggle() { popup.visible = !popup.visible } // keybinds, via Bar.togglePanel
 
   readonly property var dev: UPower.displayDevice
   // Health is only reported by the physical battery, not the combined display device.

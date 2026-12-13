@@ -1,4 +1,4 @@
-# wiremix (i3ctl audio mixer) in Tokyo Night, matching polybar and rofi.
+# wiremix (i3ctl audio mixer, Hyprland SUPER+SHIFT+V) in Tokyo Night.
 # Reference for every option: https://github.com/tsowell/wiremix/blob/main/wiremix.toml
 theme = "tokyonight"
 tab = "output"

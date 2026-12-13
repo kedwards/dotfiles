@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Searchable list of Hyprland keybinds (bound to mod+K).
+# Searchable list of Hyprland keybinds (SUPER + Z, and right click on the bar menu icon, as in i3).
 hyprctl binds -j | jq -r '
   def bit($n): (.modmask / $n | floor) % 2 == 1;
   .[] | ([ (if bit(64) then "SUPER" else empty end),

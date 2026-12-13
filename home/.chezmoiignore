@@ -8,9 +8,12 @@
 .local/bin/reach
 {{ end }}
 
-{{ if not .has_i3 }}
+{{ if not (or .has_i3 .has_hyprland) }}
 .config/wiremix
 .config/wiremix/**
+{{ end }}
+
+{{ if not .has_i3 }}
 .config/bluetui
 .config/bluetui/**
 .config/autostart/blueman.desktop
@@ -39,6 +42,7 @@
 .config/rofi
 .config/rofi/**
 .local/bin/hypr-keybinds
+.local/bin/hypr-popup
 {{ end }}
 
 {{ if eq .desktop "none" }}

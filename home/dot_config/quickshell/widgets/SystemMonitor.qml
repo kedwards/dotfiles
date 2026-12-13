@@ -24,11 +24,7 @@ PanelButton {
   icon: "󰊚" + (pct >= 75 ? ` ${cpuBusier ? "CPU" : "MEM"} ${pct}%` : "")
   color: pct >= 90 ? Theme.urgent : pct >= 75 ? Theme.warn : hovered ? Theme.accent : Theme.fg
 
-  // ^alacritty: pkill -f would otherwise also match the sh -c running it.
-  onClicked: Quickshell.execDetached(["sh", "-c",
-    "pkill -f '^alacritty --class btop' || exec alacritty --class btop --title 'System Monitor'"
-    + " -o 'colors.primary.background=\"" + Theme.bg + "\"' -o 'colors.primary.foreground=\"" + Theme.fg + "\"'"
-    + " -o window.padding.x=14 -o window.padding.y=10 -e btop"])
+  onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/hypr-popup", "btop", "System Monitor", "btop"])
 
   // blockLoading: text() waits for reload() to finish instead of returning stale/empty text.
   FileView { id: loadavg; path: "/proc/loadavg"; blockLoading: true }

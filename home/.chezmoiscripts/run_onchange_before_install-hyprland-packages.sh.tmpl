@@ -11,6 +11,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	bluez \
 	btop \
 	brightnessctl \
+	clang \
 	cliphist \
 	fastfetch \
 	{{ if .is_ubuntu }}firefox{{ else }}firefox-esr{{ end }} \
@@ -24,6 +25,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	hyprland \
 	hyprland-guiutils \
 	libglib2.0-bin \
+	libpipewire-0.3-dev \
 	power-profiles-daemon \
 	upower \
 	hyprlock \
@@ -32,6 +34,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	dunst \
 	network-manager \
 	pinentry-gnome3 \
+	pkg-config \
 	playerctl \
 	qml6-module-qtquick-layouts \
 	quickshell \

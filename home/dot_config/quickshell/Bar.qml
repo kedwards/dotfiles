@@ -19,6 +19,13 @@ PanelWindow {
 
   property var openPopup: null // the PanelPopup currently open on this bar
 
+  // Open/close a panel by name; `quickshell ipc call panel toggle <name>` (shell.qml)
+  // calls this on the focused monitor's bar, so keybinds match the i3ctl menus.
+  function togglePanel(name) {
+    const panel = { monitors, bluetooth, wifi, audio, power: battery }[name]
+    if (panel) panel.toggle()
+  }
+
   Row {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
@@ -44,11 +51,11 @@ PanelWindow {
     anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 14
     SystemMonitor {}
-    Monitors { bar: bar }
-    BluetoothPanel { bar: bar }
-    WifiPanel { bar: bar }
-    Audio { bar: bar }
-    Battery { bar: bar }
+    Monitors { id: monitors; bar: bar }
+    BluetoothPanel { id: bluetooth; bar: bar }
+    WifiPanel { id: wifi; bar: bar }
+    Audio { id: audio; bar: bar }
+    Battery { id: battery; bar: bar }
     Tray { bar: bar }
     // System menu: lock, screensaver, suspend, logout, reboot, shutdown, About.
     PanelButton {

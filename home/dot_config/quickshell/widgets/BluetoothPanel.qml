@@ -12,6 +12,7 @@ import ".."
 PanelButton {
   id: root
   required property var bar
+  function toggle() { popup.visible = !popup.visible } // keybinds, via Bar.togglePanel
 
   readonly property var adapter: Bluetooth.defaultAdapter
   readonly property bool on: adapter?.enabled ?? false

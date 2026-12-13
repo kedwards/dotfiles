@@ -12,6 +12,7 @@ import ".."
 PanelButton {
   id: root
   required property var bar
+  function toggle() { popup.visible = !popup.visible } // keybinds, via Bar.togglePanel
 
   readonly property var scales: [1, 1.25, 1.5, 2]
 

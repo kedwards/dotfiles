@@ -1,6 +1,6 @@
-{{ if and .is_debian .has_i3 -}}
+{{ if and .is_debian (or .has_i3 .has_hyprland) -}}
 #!/bin/bash
-# wiremix: PipeWire TUI mixer (i3ctl audio mixer). Not packaged for Debian/Ubuntu,
+# wiremix: PipeWire TUI mixer (i3ctl audio mixer, Hyprland SUPER+SHIFT+V). Not packaged for Debian/Ubuntu,
 # so build it with mise's Rust; the build needs clang, pkg-config and
 # libpipewire-0.3-dev from the desktop packages. Bump this to update: v1
 set -eu

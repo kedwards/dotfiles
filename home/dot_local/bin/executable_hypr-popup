@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Open a TUI in a floating Tokyo Night Alacritty, or close it if it's already
+# open; Hyprland's window rule on the class floats, sizes and centres it.
+# The Hyprland twin of i3ctl's popup_toggle.
+#   hypr-popup <class> <title> <command...>
+set -eu
+
+[ $# -ge 3 ] || { echo "Usage: hypr-popup <class> <title> <command...>" >&2; exit 2; }
+class="$1" title="$2"
+shift 2
+
+# ^alacritty: pkill -f would otherwise also match this script's own command line.
+pkill -f "^alacritty --class $class " && exit 0
+exec alacritty --class "$class" --title "$title" \
+	-o 'colors.primary.background="#1a1b26"' -o 'colors.primary.foreground="#c0caf5"' \
+	-o window.padding.x=14 -o window.padding.y=10 \
+	-e "$@"
