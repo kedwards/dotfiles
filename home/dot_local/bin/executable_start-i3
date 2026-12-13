@@ -1,4 +1,9 @@
 #!/bin/sh
 # Starts i3 from the greetd greeter. startx runs X on greetd's VT (XDG_VTNR);
 # -keeptty keeps X on that VT so logind treats it as the session.
+
+# The laptop panel runs at 1920x1200 so nothing needs HiDPI scaling. Without
+# this, Alacritty (winit) reads the panel's physical DPI and draws 1.5x there.
+export WINIT_X11_SCALE_FACTOR=1
+
 exec startx /usr/bin/i3 -- -keeptty
