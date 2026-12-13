@@ -1,26 +1,24 @@
-// i3 power profiles
+// i3 small pickers (power profile, display layout): drop down under
+// their polybar buttons (top right)
 @theme "dark_theme.rasi"
 
 configuration {
-    show-icons:       false;
-    scroll-method:    0;
-    disable-history:  true;
-    fullscreen:       false;
-    hide-scrollbar:   true;
-    sidebar-mode:     false;
+  show-icons:      false;
+  disable-history: true;
 }
 
 window {
-    width:    280px;
-    location: east;
-    anchor:   east;
+  width:    240px;
+  location: north east;
+  anchor:   north east;
+  x-offset: -8px;
+  y-offset: 38px;
 }
 
 listview {
-    lines:   3;
-    columns: 1;
+  lines: 3;
 }
 
 mainbox {
-    children: [ listview ];
+  children: [ listview ];
 }

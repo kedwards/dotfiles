@@ -1,23 +1,27 @@
-// i3 Apps menu (dmenu mode)
+// i3 app launcher: drops down under the polybar launcher button (top left)
 @theme "dark_theme.rasi"
 
 configuration {
-  show-icons: true;
-  icon-theme: "Qogir";
-
+  show-icons:          true;
+  icon-theme:          "Qogir";
   drun-display-format: "{name}";
-  display-drun: "Apps";
-
-  disable-history: false;
-  sidebar-mode: false;
-  scroll-method: 0;
+  display-drun:        "Apps";
+  disable-history:     false;
 }
 
 window {
-  padding: 20px;
+  width:    640px;
+  location: north west;
+  anchor:   north west;
+  x-offset: 8px;
+  y-offset: 38px;
 }
 
 listview {
-  lines: 10;
-  columns: 3;
+  lines:   8;
+  columns: 2;
+}
+
+element-icon {
+  size: 24px;
 }

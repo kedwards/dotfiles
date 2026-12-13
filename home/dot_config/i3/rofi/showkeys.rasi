@@ -1,26 +1,17 @@
-// i3 showkeys
+// i3 keybinding overlay: centred, wide enough for key + description
 @theme "dark_theme.rasi"
 
 configuration {
-    show-icons:       false;
-    scroll-method:    0;
-    disable-history:  true;
-    fullscreen:       false;
-    hide-scrollbar:   true;
-    sidebar-mode:     false;
+  show-icons:      false;
+  disable-history: true;
 }
 
 window {
-    width:    480px;
-    location: center;
-    anchor:   center;
+  width:    720px;
+  location: center;
+  anchor:   center;
 }
 
 listview {
-    lines:   10;
-    columns: 1;
-}
-
-mainbox {
-    children: [ listview ];
+  lines: 16;
 }

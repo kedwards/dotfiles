@@ -1,174 +1,127 @@
 /*******************************************************
- * Rofi Dark Transparent theme
+ * i3 rofi theme: Tokyo Night, matching polybar
+ * (~/.config/polybar/config.ini). Menus import this and
+ * set only their size and position; y-offset 38px clears
+ * the 30px bar.
  *******************************************************/
 
+configuration {
+  font: "JetBrains Mono Bold 11";
+}
+
 * {
-  /* -------------------------------------------------
-   * Base palette
-   * ------------------------------------------------- */
-  bg:        rgba(45, 48, 59, 88%);
-  fg:        rgba(196, 203, 212, 100%);
-  border:    rgba(124, 131, 137, 100%);
-  separator: rgba(45, 48, 59, 1%);
+  bg:     #1a1b26;
+  pill:   #24283b;
+  fg:     #c0caf5;
+  dim:    #565f89;
+  blue:   #7aa2f7;
+  red:    #f7768e;
 
-  background: @bg;
-  background-color: @bg;
-
-  red:       rgba(220, 50, 47, 100%);
-  blue:      rgba(38, 139, 210, 100%);
-
-  /* -------------------------------------------------
-   * Text roles
-   * ------------------------------------------------- */
-  normal-foreground:   @fg;
-  active-foreground:   rgba(101, 172, 255, 100%);
-  urgent-foreground:   rgba(204, 102, 102, 100%);
-
-  selected-normal-foreground:  rgba(255, 147, 5, 100%);   /* gold accent */
-  selected-active-foreground:  rgba(249, 249, 249, 100%);
-  selected-urgent-foreground:  rgba(249, 249, 249, 100%);
-
-  /* -------------------------------------------------
-   * Background roles
-   * ------------------------------------------------- */
-  normal-background:    rgba(45, 48, 59, 1%);
-  active-background:    rgba(29, 31, 33, 17%);
-  urgent-background:    rgba(45, 48, 59, 15%);
-
-  selected-normal-background:  rgba(24, 26, 32, 100%);
-  selected-active-background:  rgba(26, 28, 35, 100%);
-  selected-urgent-background:  rgba(165, 66, 66, 100%);
-
-  /* -------------------------------------------------
-   * Alternates (striped rows)
-   * ------------------------------------------------- */
-  alternate-normal-background: rgba(45, 48, 59, 1%);
-  alternate-normal-foreground: @fg;
-
-  alternate-active-background: rgba(45, 48, 59, 88%);
-  alternate-active-foreground: @active-foreground;
-
-  alternate-urgent-background: rgba(75, 81, 96, 90%);
-  alternate-urgent-foreground: @urgent-foreground;
+  background-color: transparent;
+  text-color: @fg;
 }
 
 /* -------------------------------------------------
- * Window
+ * Window: rounded, blue border. No compositor runs, so
+ * "screenshot" fakes transparency for the corners.
  * ------------------------------------------------- */
 window {
+  transparency: "screenshot";
   background-color: @bg;
-  border: 1px;
-  padding: 5px;
+  border: 2px;
+  border-color: @blue;
+  border-radius: 12px;
+  padding: 12px;
 }
 
-/* -------------------------------------------------
- * Containers / layout
- * ------------------------------------------------- */
 mainbox {
-  border: 0;
-  padding: 0;
-}
-
-message,
-listview,
-mode-switcher {
-  border: 2px 0px 0px;
-  border-color: @separator;
+  spacing: 10px;
+  children: [ inputbar, listview ];
 }
 
 /* -------------------------------------------------
- * List items
+ * Input bar: a pill, like the bar modules
+ * ------------------------------------------------- */
+inputbar {
+  background-color: @pill;
+  border-radius: 8px;
+  padding: 8px 12px;
+  spacing: 8px;
+  children: [ prompt, entry ];
+}
+
+prompt {
+  text-color: @blue;
+}
+
+entry {
+  placeholder: "Search";
+  placeholder-color: @dim;
+  cursor: text;
+}
+
+/* -------------------------------------------------
+ * List: selected row is a blue pill, like the
+ * focused workspace on the bar
  * ------------------------------------------------- */
 listview {
+  spacing: 4px;
   fixed-height: false;
-  spacing: 2px;
-  scrollbar: true;
-  padding: 2px 0px 0px;
+  scrollbar: false;
 }
 
 element {
-  padding: 1px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  spacing: 10px;
+}
+
+element normal.normal,
+element alternate.normal {
+  background-color: transparent;
+  text-color: @fg;
+}
+
+element normal.active,
+element alternate.active {
+  background-color: transparent;
+  text-color: @blue;
+}
+
+element normal.urgent,
+element alternate.urgent {
+  background-color: transparent;
+  text-color: @red;
+}
+
+element selected.normal,
+element selected.active {
+  background-color: @blue;
+  text-color: @bg;
+}
+
+element selected.urgent {
+  background-color: @red;
+  text-color: @bg;
+}
+
+element-text,
+element-icon {
+  background-color: inherit;
+  text-color: inherit;
+  vertical-align: 0.5;
 }
 
 element-text {
-  background-color: inherit;
-  text-color: inherit;
+  highlight: underline;
 }
 
-/* -------------------------------------------------
- * Element states
- * ------------------------------------------------- */
-element.normal.normal {
-  background-color: @normal-background;
-  text-color: @normal-foreground;
+message {
+  background-color: @pill;
+  border-radius: 8px;
+  padding: 8px 12px;
 }
 
-element.normal.active {
-  background-color: @active-background;
-  text-color: @active-foreground;
-}
-
-element.normal.urgent {
-  background-color: @urgent-background;
-  text-color: @urgent-foreground;
-}
-
-element.selected.normal {
-  background-color: @selected-normal-background;
-  text-color: @selected-normal-foreground;
-}
-
-element.selected.active {
-  background-color: @selected-active-background;
-  text-color: @selected-active-foreground;
-}
-
-element.selected.urgent {
-  background-color: @selected-urgent-background;
-  text-color: @selected-urgent-foreground;
-}
-
-element.alternate.normal {
-  background-color: @alternate-normal-background;
-  text-color: @alternate-normal-foreground;
-}
-
-element.alternate.active {
-  background-color: @alternate-active-background;
-  text-color: @alternate-active-foreground;
-}
-
-element.alternate.urgent {
-  background-color: @alternate-urgent-background;
-  text-color: @alternate-urgent-foreground;
-}
-
-/* -------------------------------------------------
- * Input bar
- * ------------------------------------------------- */
-inputbar {
-  padding: 1px;
-  children: [ prompt, textbox-prompt-colon, entry, case-indicator ];
-}
-
-prompt,
-entry,
-case-indicator,
 textbox {
-  text-color: @normal-foreground;
-}
-
-textbox-prompt-colon {
-  str: ":";
-  margin: 0px 0.3em 0em 0em;
-  text-color: @normal-foreground;
-}
-
-/* -------------------------------------------------
- * Scrollbar
- * ------------------------------------------------- */
-scrollbar {
-  width: 4px;
-  handle-width: 8px;
-  handle-color: @normal-foreground;
+  text-color: @fg;
 }
