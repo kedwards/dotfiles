@@ -23,12 +23,12 @@ PanelWindow {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 8 // same gap as between workspace numbers
-    // Left click: system menu (Apps opens the launcher). Right click: terminal.
+    // Left click: app launcher. Right click: searchable keybinding list (as i3's).
     PanelButton {
       icon: "󰀻"
       onClicked: mouse => Quickshell.execDetached(mouse.button === Qt.RightButton
-        ? ["alacritty"]
-        : ["quickshell", "ipc", "call", "menu", "toggle"])
+        ? [Quickshell.env("HOME") + "/.local/bin/hypr-keybinds"]
+        : ["quickshell", "ipc", "call", "launcher", "toggle"])
     }
     Workspaces {}
   }
@@ -50,5 +50,10 @@ PanelWindow {
     Audio { bar: bar }
     Battery { bar: bar }
     Tray { bar: bar }
+    // System menu: lock, screensaver, suspend, logout, reboot, shutdown, About.
+    PanelButton {
+      icon: "󰐥"
+      onClicked: Quickshell.execDetached(["quickshell", "ipc", "call", "menu", "toggle"])
+    }
   }
 }

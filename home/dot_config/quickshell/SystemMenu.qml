@@ -1,6 +1,6 @@
 // System menu, after Omarchy's: a centered list where a row either runs
 // something or opens a submenu in place. Open/close with
-// `quickshell ipc call menu toggle` (the bar's left icon does this).
+// `quickshell ipc call menu toggle` (the bar's power icon, far right, does this).
 // Arrows/hover move, Enter/click pick, Esc/Backspace/Left go back, then close.
 // To add an entry, add a row to `menus`; `menu:` opens a submenu, `run:` a command.
 import Quickshell
