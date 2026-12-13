@@ -15,6 +15,7 @@ ShellRoot {
     property bool busy: false      // Enter pressed; waiting on PAM
     property bool prompted: false  // PAM is waiting for the password
     property bool finger: false    // pam_fprintd is listening (common-auth on machines with a reader)
+    property bool restartPending: false // start() was asked for mid-fingerprint; run it at the next prompt
     property string status: ""
     // shortcut: always starts on the first session; remembering the last one needs state the _greetd user can write.
     property var sessions: (Quickshell.env("GREETER_SESSIONS") || "Hyprland").split(",")
@@ -25,8 +26,16 @@ ShellRoot {
     // The PAM conversation starts as soon as the greeter shows, not on Enter, so
     // pam_fprintd (first in common-auth) can log in on a touch with nothing typed.
     // Without a reader, PAM goes straight to the password prompt and waits there.
+    //
+    // Never cancel while PAM is between prompts: that is pam_fprintd verifying,
+    // with the reader claimed. greetd 0.10's cancel then strands the session
+    // worker in its conversation for good, holding the claim until reboot, and
+    // every later pam_fprintd gets "AlreadyInUse" and silently falls through to
+    // the password. So defer the restart to the next prompt, where cancelling is clean.
     function start() {
       if (!Greetd.available || user.text === "") return
+      if (Greetd.state === GreetdState.Authenticating && !prompted) { restartPending = true; return }
+      restartPending = false
       prompted = false
       finger = false
       if (Greetd.state !== GreetdState.Inactive) Greetd.cancelSession()
@@ -59,10 +68,14 @@ ShellRoot {
       // shortcut: answers every PAM prompt with the password; add a second field if OTP/2FA prompts appear.
       function onAuthMessage(message, error, responseRequired, echoResponse) {
         if (responseRequired) {
-          if (root.busy) Greetd.respond(password.text)
+          root.prompted = true
+          // A restart (another user typed in) waited for pam_fprintd to finish; the
+          // password, if Enter was pressed, was meant for that user, so ask again.
+          if (root.restartPending) { root.busy = false; Qt.callLater(root.start) }
+          else if (root.busy) { root.prompted = false; Greetd.respond(password.text) }
           // pam_fprintd timed out (or missed) with nothing typed: start over so a touch still works.
           else if (root.finger && password.text === "") Qt.callLater(root.start)
-          else { root.prompted = true; root.finger = false }
+          else root.finger = false
         }
         else if (error) root.status = message // "Failed to match fingerprint", then the password prompt
         else root.finger = true               // "Place your finger on the fingerprint reader"
