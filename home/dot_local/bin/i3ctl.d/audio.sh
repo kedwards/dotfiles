@@ -8,22 +8,57 @@ audio_cmd() {
 	local step="${2:-1}"
 	[[ $step =~ ^[0-9]+$ ]] || die "Volume step must be a whole number: $step"
 
+	# Sinks that can play: "name<TAB>description", skipping any whose active
+	# port is "not available" (HDMI with no audio-capable monitor, an empty
+	# headphone jack). PipeWire won't keep those as default, so cycling onto
+	# one gets stuck there.
+	usable_sinks() {
+		LC_ALL=C pactl list sinks | awk '
+			function flush() {
+				if (name != "" && !(port in dead)) print name "\t" desc
+				name = ""; desc = ""; port = ""; delete dead
+			}
+			/^Sink #/ { flush() }
+			/^\tName: / { name = $2 }
+			/^\tDescription: / { desc = substr($0, index($0, ": ") + 2) }
+			/^\t\t[^\t].*\)$/ && /not available\)$/ {
+				p = $0
+				sub(/^\t\t/, "", p)
+				dead[substr(p, 1, index(p, ": ") - 1)] = 1
+			}
+			/^\tActive Port: / { port = substr($0, index($0, ": ") + 2) }
+			END { flush() }
+		'
+	}
+
 	switch_sink() {
-		local sinks current next
+		local -a names descs
+		local current next=0 i name desc input
 		current="$(pactl get-default-sink)"
-		mapfile -t sinks < <(pactl list short sinks | awk '{print $2}')
+		while IFS=$'\t' read -r name desc; do
+			names+=("$name")
+			descs+=("$desc")
+		done < <(usable_sinks)
 
-		[[ ${#sinks[@]} -gt 1 ]] || return 0
+		((${#names[@]} > 0)) || die "No audio output available"
 
-		for i in "${!sinks[@]}"; do
-			if [[ ${sinks[$i]} == "$current" ]]; then
-				next="${sinks[$(((i + 1) % ${#sinks[@]}))]}"
-				pactl set-default-sink "$next"
-				pactl list short sink-inputs | awk '{print $1}' |
-					xargs -r -n1 -I{} pactl move-sink-input {} "$next"
-				return
+		# Next after the current default; the first one if the default is unusable.
+		for i in "${!names[@]}"; do
+			if [[ ${names[$i]} == "$current" ]]; then
+				next=$(((i + 1) % ${#names[@]}))
+				break
 			fi
 		done
+
+		pactl set-default-sink "${names[$next]}"
+		while read -r input _; do
+			pactl move-sink-input "$input" "${names[$next]}"
+		done < <(pactl list short sink-inputs)
+
+		log "Audio output: ${descs[$next]}"
+		command -v notify-send >/dev/null &&
+			notify-send -t 2000 -h string:x-dunst-stack-tag:audio-output "Audio output" "${descs[$next]}"
+		return 0
 	}
 
 	case "${1:-}" in
