@@ -1,0 +1,6 @@
+[Desktop Entry]
+# Overrides /etc/xdg/autostart/blueman.desktop: on i3, Bluetooth is the polybar
+# pill, the rofi menu (i3ctl bluetooth menu) and bluetui, not blueman's tray.
+Type=Application
+Name=Blueman Applet
+Hidden=true

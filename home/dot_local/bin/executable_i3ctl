@@ -22,6 +22,10 @@ audio)
 	source "$BASE_DIR/audio.sh"
 	audio_cmd "$@"
 	;;
+bluetooth)
+	source "$BASE_DIR/bluetooth.sh"
+	bluetooth_cmd "$@"
+	;;
 workspace)
 	source "$BASE_DIR/workspace.sh"
 	workspace_cmd "$@"

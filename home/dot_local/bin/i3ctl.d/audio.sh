@@ -98,16 +98,9 @@ _audio_menu() {
 	return 0
 }
 
-# Open the wiremix mixer in a floating Tokyo Night window, or close it if open.
+# Open the wiremix mixer in a floating window, or close it if open.
 _audio_mixer() {
-	require wiremix
-	require i3-msg
-	if grep -q '"class":"wiremix"' <<<"$(i3-msg -t get_tree)"; then
-		i3-msg -q '[class="^wiremix$"] kill'
-	else
-		setsid alacritty --class wiremix --title "Volume Control" \
-			--config-file "$HOME/.config/wiremix/alacritty.toml" -e wiremix </dev/null &>/dev/null &
-	fi
+	popup_toggle wiremix "Volume Control" wiremix
 }
 
 # Current output as "<icon> <label>", for the polybar output module.

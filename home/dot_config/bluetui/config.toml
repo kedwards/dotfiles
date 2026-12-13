@@ -1,0 +1,4 @@
+# bluetui (i3ctl bluetooth tui). Colours come from the popup's Alacritty
+# palette (~/.config/i3/popup.alacritty.toml).
+esc_quit = true
+layout = "SpaceAround"

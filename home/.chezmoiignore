@@ -11,6 +11,9 @@
 {{ if not .has_i3 }}
 .config/wiremix
 .config/wiremix/**
+.config/bluetui
+.config/bluetui/**
+.config/autostart/blueman.desktop
 .config/gtk-3.0
 .config/gtk-3.0/**
 .config/gtk-4.0

@@ -1,0 +1,23 @@
+{{ if and .is_debian .has_i3 -}}
+#!/bin/bash
+# bluetui: Bluetooth TUI (i3ctl bluetooth tui). Not packaged for Debian/Ubuntu;
+# install the static release binary. Bump the version to update.
+set -eu
+
+version="v0.8.3"
+case "$(uname -m)" in
+x86_64) arch=x86_64 ;;
+aarch64) arch=aarch64 ;;
+*) echo "bluetui: unsupported architecture $(uname -m)" >&2; exit 0 ;;
+esac
+
+dir="$HOME/.local/share/bluetui/$version"
+if [ ! -x "$dir/bluetui" ]; then
+	mkdir -p "$dir"
+	curl -fsSL "https://github.com/pythops/bluetui/releases/download/$version/bluetui-$arch-linux-musl" -o "$dir/bluetui.tmp"
+	chmod +x "$dir/bluetui.tmp"
+	mv "$dir/bluetui.tmp" "$dir/bluetui"
+fi
+mkdir -p "$HOME/.local/bin"
+ln -sf "$dir/bluetui" "$HOME/.local/bin/bluetui"
+{{ end -}}

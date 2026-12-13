@@ -12,6 +12,22 @@ require() {
 	command -v "$1" >/dev/null 2>&1 || die "Missing dependency: $1"
 }
 
+# Toggle a TUI in a floating Tokyo Night Alacritty window: open it, or close it
+# if a window with this class is already open. i3 floats and sizes it by class.
+# Args: class, window title, command...
+popup_toggle() {
+	local class="$1" title="$2"
+	shift 2
+	require "$1"
+	require i3-msg
+	if grep -q "\"class\":\"$class\"" <<<"$(i3-msg -t get_tree)"; then
+		i3-msg -q "[class=\"^$class\$\"] kill"
+	else
+		setsid alacritty --class "$class" --title "$title" \
+			--config-file "$HOME/.config/i3/popup.alacritty.toml" -e "$@" </dev/null &>/dev/null &
+	fi
+}
+
 i3ctl_help() {
 	cat <<EOF
 Usage: i3ctl <command>
@@ -20,6 +36,7 @@ Commands:
   lock
   brightness
   audio
+  bluetooth
   workspace
   display
   power

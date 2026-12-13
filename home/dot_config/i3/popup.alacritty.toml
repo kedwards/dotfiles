@@ -1,4 +1,4 @@
-# Alacritty window for wiremix (i3ctl audio mixer): Tokyo Night, like the bar.
+# Alacritty for floating TUI popups (wiremix, bluetui via i3ctl): Tokyo Night, like the bar.
 [window]
 padding = { x = 14, y = 10 }
 dynamic_padding = true
