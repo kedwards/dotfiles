@@ -4,7 +4,9 @@ set -Eeuo pipefail
 audio_cmd() {
 	require pactl
 
-	local step=1
+	# Volume step in percent: i3ctl audio up|down [STEP]
+	local step="${2:-1}"
+	[[ $step =~ ^[0-9]+$ ]] || die "Volume step must be a whole number: $step"
 
 	switch_sink() {
 		local sinks current next
@@ -41,7 +43,7 @@ audio_cmd() {
 		switch_sink
 		;;
 	*)
-		die "Usage: i3ctl audio {up|down|mute|mic-mute|switch}"
+		die "Usage: i3ctl audio {up [STEP]|down [STEP]|mute|mic-mute|switch}"
 		;;
 	esac
 }
