@@ -1,0 +1,35 @@
+# wiremix (i3ctl audio mixer) in Tokyo Night, matching polybar and rofi.
+# Reference for every option: https://github.com/tsowell/wiremix/blob/main/wiremix.toml
+theme = "tokyonight"
+tab = "output"
+peaks = "auto"
+max_volume_percent = 150.0
+
+[themes.tokyonight]
+default_device = { fg = "#e0af68" }
+default_stream = { fg = "#e0af68" }
+selector = { fg = "#7aa2f7" }
+tab = { fg = "#565f89" }
+tab_selected = { fg = "#7aa2f7", add_modifier = "BOLD" }
+tab_marker = { fg = "#7aa2f7" }
+list_more = { fg = "#565f89" }
+node_title = { fg = "#c0caf5", add_modifier = "BOLD" }
+node_target = { fg = "#7dcfff" }
+volume = { fg = "#c0caf5" }
+volume_empty = { fg = "#3b4261" }
+volume_filled = { fg = "#7aa2f7" }
+meter_inactive = { fg = "#3b4261" }
+meter_active = { fg = "#9ece6a" }
+meter_overload = { fg = "#f7768e" }
+meter_center_inactive = { fg = "#3b4261" }
+meter_center_active = { fg = "#9ece6a" }
+config_device = { fg = "#c0caf5", add_modifier = "BOLD" }
+config_profile = { fg = "#7dcfff" }
+dropdown_icon = { fg = "#7aa2f7" }
+dropdown_border = { fg = "#7aa2f7" }
+dropdown_item = { fg = "#c0caf5" }
+dropdown_selected = { fg = "#1a1b26", bg = "#7aa2f7", add_modifier = "BOLD" }
+dropdown_more = { fg = "#565f89" }
+help_border = { fg = "#7aa2f7" }
+help_item = { fg = "#c0caf5" }
+help_more = { fg = "#565f89" }

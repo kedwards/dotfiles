@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Volume Control
+GenericName=Audio Mixer
+Comment=Adjust volume and route audio (wiremix)
+Exec=i3ctl audio mixer
+Icon=multimedia-volume-control
+Categories=AudioVideo;Audio;Mixer;
+Keywords=sound;volume;mixer;pipewire;wiremix;

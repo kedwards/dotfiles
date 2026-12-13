@@ -9,6 +9,13 @@
 {{ end }}
 
 {{ if not .has_i3 }}
+.config/wiremix
+.config/wiremix/**
+.config/gtk-3.0
+.config/gtk-3.0/**
+.config/gtk-4.0
+.config/gtk-4.0/**
+.local/share/applications/wiremix.desktop
 .config/autorandr
 .config/autorandr/**
 .config/i3

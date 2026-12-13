@@ -1,7 +1,9 @@
-{{ if and .is_debian .has_hyprland -}}
+{{ if and .is_debian (or .has_hyprland .has_i3) -}}
 #!/bin/bash
 # Dark GTK apps (file pickers) to match the bar, as Omarchy does.
 # On Wayland GTK reads these GSettings keys, not ~/.config/gtk-3.0/settings.ini.
+# On i3, libadwaita apps read color-scheme through the desktop portal; plain
+# GTK 3/4 apps use ~/.config/gtk-{3,4}.0/settings.ini.
 set -eu
 
 gsettings set org.gnome.desktop.interface gtk-theme "Adwaita-dark"

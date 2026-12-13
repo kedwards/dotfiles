@@ -98,6 +98,18 @@ _audio_menu() {
 	return 0
 }
 
+# Open the wiremix mixer in a floating Tokyo Night window, or close it if open.
+_audio_mixer() {
+	require wiremix
+	require i3-msg
+	if grep -q '"class":"wiremix"' <<<"$(i3-msg -t get_tree)"; then
+		i3-msg -q '[class="^wiremix$"] kill'
+	else
+		setsid alacritty --class wiremix --title "Volume Control" \
+			--config-file "$HOME/.config/wiremix/alacritty.toml" -e wiremix </dev/null &>/dev/null &
+	fi
+}
+
 # Current output as "<icon> <label>", for the polybar output module.
 _audio_current() {
 	local -a names labels icons
@@ -139,8 +151,11 @@ audio_cmd() {
 	current)
 		_audio_current
 		;;
+	mixer)
+		_audio_mixer
+		;;
 	*)
-		die "Usage: i3ctl audio {up [STEP]|down [STEP]|mute|mic-mute|switch|menu|current}"
+		die "Usage: i3ctl audio {up [STEP]|down [STEP]|mute|mic-mute|switch|menu|mixer|current}"
 		;;
 	esac
 }

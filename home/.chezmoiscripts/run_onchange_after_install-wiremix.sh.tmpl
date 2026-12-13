@@ -1,0 +1,12 @@
+{{ if and .is_debian .has_i3 -}}
+#!/bin/bash
+# wiremix: PipeWire TUI mixer (i3ctl audio mixer). Not packaged for Debian/Ubuntu,
+# so build it with mise's Rust; the build needs clang, pkg-config and
+# libpipewire-0.3-dev from the desktop packages. Bump this to update: v1
+set -eu
+
+root="$HOME/.local/share/cargo-apps"
+mise exec rust -- cargo install --locked --root "$root" wiremix
+mkdir -p "$HOME/.local/bin"
+ln -sf "$root/bin/wiremix" "$HOME/.local/bin/wiremix"
+{{ end -}}
