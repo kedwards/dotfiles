@@ -1,0 +1,5 @@
+#!/bin/sh
+# The home monitors stay connected while the left one shows the PS5, so this
+# profile would match whenever home does. Exit 0 = never pick it automatically;
+# load it with `i3ctl display ps5`.
+exit 0

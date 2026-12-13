@@ -124,6 +124,14 @@ doctor_cmd() {
 	fi
 
 	# --------------------------------------------------
+	section "Displays"
+	if have autorandr; then
+		ok "autorandr installed ($(autorandr --list 2>/dev/null | paste -sd' ') profiles)"
+	else
+		warn "autorandr missing (i3ctl display needs it)"
+	fi
+
+	# --------------------------------------------------
 	section "Status bar"
 	if have i3blocks; then
 		ok "i3blocks installed"

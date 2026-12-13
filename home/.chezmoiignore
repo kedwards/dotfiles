@@ -9,6 +9,8 @@
 {{ end }}
 
 {{ if not .has_i3 }}
+.config/autorandr
+.config/autorandr/**
 .config/i3
 .config/i3/**
 .local/bin/i3ctl

@@ -1,20 +1,25 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Display presets for i3 (xrandr).
+# Display layouts for i3.
 #
+# Saved layouts are autorandr profiles in ~/.config/autorandr, matched by
+# monitor EDID, so the port names a dock or cable picks don't matter:
 #   home    left BenQ (primary) + right BenQ side by side, laptop centred below
-#   ps5     home without the left BenQ (it is showing the PS5); laptop below
-#   reach   every external monitor side by side, laptop panel on the right
+#   ps5     home without the left BenQ (it is showing the PS5); never automatic
 #   laptop  laptop panel only
-#   auto    home if both home monitors are present, reach if any other
-#           external monitor is, otherwise laptop
+# autorandr also applies them on hotplug. Built in here, for monitors with no
+# saved profile:
+#   reach   every external monitor side by side, laptop panel on the right
 #
-# Home monitors are matched by EDID serial number, not port name, because
-# port names (DP-1-2, DP-3-2, ...) change with the dock and cable used.
+#   i3ctl display auto        detected profile, else reach, else laptop panel only
+#   i3ctl display NAME        load profile NAME, or reach
+#   i3ctl display save NAME   save the current layout as profile NAME
+#   i3ctl display menu        pick a layout with rofi
+#   i3ctl display status      profiles, with (detected) and (current) marks
 
-DISPLAY_HOME_LEFT_SERIAL="ET83M0174504U"  # BenQ GW2780
-DISPLAY_HOME_RIGHT_SERIAL="ETM5M0047604U" # BenQ GW2780
+DISPLAY_PROFILES="${XDG_CONFIG_HOME:-$HOME/.config}/autorandr"
+DISPLAY_HOOK="$DISPLAY_PROFILES/postswitch"
 
 # The panel's native 3840x2400 is unreadable without HiDPI scaling, so run it
 # at the same 16:10 aspect at 1920x1200. Falls back to its preferred mode.
@@ -23,30 +28,11 @@ DISPLAY_PANEL_MODE="1920x1200"
 # Filled by _display_scan
 declare -a DISPLAY_ALL=()       # every output xrandr knows about
 declare -a DISPLAY_CONNECTED=() # connected outputs, in xrandr order
-declare -A DISPLAY_SERIAL=()    # output -> EDID serial
 declare -A DISPLAY_W=() DISPLAY_H=() # output -> mode size to use
 DISPLAY_PANEL=""                # laptop panel (eDP-*)
 
-# Print the serial-number descriptor (tag 0xff) of a hex EDID, if any.
-_display_edid_serial() {
-	local hex="$1" off block text i
-	for off in 54 72 90 108; do
-		block="${hex:off*2:36}"
-		[[ ${block:0:6} == "000000" && ${block:6:2} == "ff" ]] || continue
-		text=""
-		for ((i = 10; i < 36; i += 2)); do
-			case "${block:i:2}" in
-			0a | 00) break ;;
-			*) text+="$(printf '%b' "\\x${block:i:2}")" ;;
-			esac
-		done
-		printf '%s' "${text%"${text##*[![:space:]]}"}"
-		return 0
-	done
-}
-
 _display_scan() {
-	local line out="" state="" in_edid=false hex="" size
+	local line out="" state="" size
 	local -A preferred=()
 
 	while IFS= read -r line; do
@@ -58,24 +44,9 @@ _display_scan() {
 				DISPLAY_CONNECTED+=("$out")
 				[[ -z $DISPLAY_PANEL && $out == eDP* ]] && DISPLAY_PANEL="$out"
 			fi
-			in_edid=false
 			continue
 		fi
 		[[ $state == connected ]] || continue
-
-		if [[ $line =~ ^[[:space:]]+EDID: ]]; then
-			in_edid=true
-			hex=""
-			continue
-		fi
-		if $in_edid; then
-			if [[ $line =~ ^[[:space:]]+([0-9a-f]{32})$ ]]; then
-				hex+="${BASH_REMATCH[1]}"
-				continue
-			fi
-			in_edid=false
-			DISPLAY_SERIAL[$out]="$(_display_edid_serial "$hex")"
-		fi
 
 		# Mode lines: "   1920x1080     60.00*+  50.00". "+" marks the
 		# preferred mode; fall back to the first (largest) mode listed.
@@ -90,21 +61,12 @@ _display_scan() {
 				[[ $line == *+* ]] && preferred[$out]=1
 			fi
 		fi
-	done < <(xrandr --prop)
+	done < <(xrandr)
 
 	for out in "${DISPLAY_CONNECTED[@]}"; do
 		size="${DISPLAY_W[$out]:-}x${DISPLAY_H[$out]:-}"
-		dbg "$out connected, serial='${DISPLAY_SERIAL[$out]:-}', preferred=$size"
+		dbg "$out connected, mode=$size"
 	done
-}
-
-# Output whose EDID serial matches $1, or empty.
-_display_by_serial() {
-	local out
-	for out in "${DISPLAY_CONNECTED[@]}"; do
-		[[ ${DISPLAY_SERIAL[$out]:-} == "$1" ]] && { printf '%s' "$out"; return 0; }
-	done
-	return 0
 }
 
 _display_externals() {
@@ -114,9 +76,12 @@ _display_externals() {
 	done
 }
 
-# Apply a layout. Args: "OUTPUT:X:Y" entries; the first one is primary.
+# Apply a layout, then run the autorandr postswitch hook as if autorandr had.
+# Args: layout name, then "OUTPUT:X:Y" entries; the first one is primary.
 # Every other output is switched off.
 _display_apply() {
+	local name="$1"
+	shift
 	local -a args=()
 	local -A placed=()
 	local entry out x y primary=true
@@ -136,46 +101,18 @@ _display_apply() {
 
 	dbg "xrandr ${args[*]}"
 	xrandr "${args[@]}"
+	[[ -x $DISPLAY_HOOK ]] && AUTORANDR_CURRENT_PROFILE="$name" "$DISPLAY_HOOK"
+	return 0
 }
 
 _display_need_panel() {
 	[[ -n $DISPLAY_PANEL ]] || die "Laptop panel (eDP-*) not connected"
 }
 
-_display_home() {
-	local left right
-	_display_need_panel
-	left="$(_display_by_serial "$DISPLAY_HOME_LEFT_SERIAL")"
-	right="$(_display_by_serial "$DISPLAY_HOME_RIGHT_SERIAL")"
-	[[ -n $left ]] || die "Home left monitor (serial $DISPLAY_HOME_LEFT_SERIAL) not connected"
-	[[ -n $right ]] || die "Home right monitor (serial $DISPLAY_HOME_RIGHT_SERIAL) not connected"
-
-	local lw=${DISPLAY_W[$left]} rw=${DISPLAY_W[$right]} pw=${DISPLAY_W[$DISPLAY_PANEL]}
-	local top=$((DISPLAY_H[$left] > DISPLAY_H[$right] ? DISPLAY_H[$left] : DISPLAY_H[$right]))
-	local px=$(((lw + rw - pw) / 2))
-	((px < 0)) && px=0
-
-	_display_apply "$left:0:0" "$right:$lw:0" "$DISPLAY_PANEL:$px:$top"
-	log "Applied home layout ($left | $right, $DISPLAY_PANEL below)"
-}
-
-_display_ps5() {
-	local right
-	_display_need_panel
-	right="$(_display_by_serial "$DISPLAY_HOME_RIGHT_SERIAL")"
-	[[ -n $right ]] || die "Home right monitor (serial $DISPLAY_HOME_RIGHT_SERIAL) not connected"
-
-	local rw=${DISPLAY_W[$right]} pw=${DISPLAY_W[$DISPLAY_PANEL]}
-	local px=$(((rw - pw) / 2))
-	((px < 0)) && px=0
-
-	_display_apply "$right:0:0" "$DISPLAY_PANEL:$px:${DISPLAY_H[$right]}"
-	log "Applied ps5 layout ($right, $DISPLAY_PANEL below; left monitor off)"
-}
-
 _display_reach() {
 	local -a externals entries=()
 	local out x=0
+	_display_scan
 	_display_need_panel
 	mapfile -t externals < <(_display_externals)
 	((${#externals[@]} > 0)) || die "No external monitors connected"
@@ -186,43 +123,91 @@ _display_reach() {
 	done
 	entries+=("$DISPLAY_PANEL:$x:0")
 
-	_display_apply "${entries[@]}"
+	_display_apply reach "${entries[@]}"
 	log "Applied reach layout (${externals[*]} $DISPLAY_PANEL, side by side)"
 }
 
-_display_laptop() {
+# Laptop panel only, for machines without a saved laptop profile.
+_display_panel_only() {
+	_display_scan
 	_display_need_panel
-	_display_apply "$DISPLAY_PANEL:0:0"
+	_display_apply laptop "$DISPLAY_PANEL:0:0"
 	log "Applied laptop layout ($DISPLAY_PANEL only)"
 }
 
-_display_auto() {
-	local -a externals
-	mapfile -t externals < <(_display_externals)
+# --force so the hook runs (state, wallpaper, bars) even if already applied.
+_display_load() {
+	autorandr --load "$1" --force >/dev/null
+	log "Applied $1 layout"
+}
 
-	if [[ -n $(_display_by_serial "$DISPLAY_HOME_LEFT_SERIAL") && -n $(_display_by_serial "$DISPLAY_HOME_RIGHT_SERIAL") ]]; then
-		log "Detected home monitors"
-		_display_home
-	elif ((${#externals[@]} > 0)); then
-		log "Detected external monitors: ${externals[*]}"
+_display_auto() {
+	local profile
+	local -a externals
+	profile="$(autorandr --detected 2>/dev/null | head -n1)"
+	if [[ -n $profile ]]; then
+		log "Detected profile $profile"
+		_display_load "$profile"
+		return
+	fi
+
+	_display_scan
+	mapfile -t externals < <(_display_externals)
+	if ((${#externals[@]} > 0)); then
+		log "No saved profile for ${externals[*]}"
 		_display_reach
 	else
-		log "No external monitors detected"
-		_display_laptop
+		_display_panel_only
 	fi
 }
 
-_display_status() {
-	local out
-	for out in "${DISPLAY_CONNECTED[@]}"; do
-		printf '%-10s %-5s %4sx%-5s serial=%s\n' "$out" \
-			"$([[ $out == "$DISPLAY_PANEL" ]] && echo panel || echo ext)" \
-			"${DISPLAY_W[$out]:-?}" "${DISPLAY_H[$out]:-?}" "${DISPLAY_SERIAL[$out]:-none}"
+# Saved profiles, including blocked ones (autorandr --list hides those).
+_display_profiles() {
+	local p
+	for p in "$DISPLAY_PROFILES"/*/config; do
+		[[ -f $p ]] && basename "$(dirname "$p")"
 	done
+	return 0
+}
+
+_display_menu() {
+	require rofi
+	local choice
+	choice="$({
+		echo auto
+		_display_profiles
+		echo reach
+	} | awk '!seen[$0]++' |
+		rofi -dmenu -i -p "Display" -theme "$HOME/.config/i3/rofi/powerprofiles.rasi" \
+			-theme-str 'listview { lines: 6; }')" || return 0
+	[[ -n $choice ]] && _display_select "$choice"
+}
+
+_display_select() {
+	case "$1" in
+	auto) _display_auto ;;
+	reach) _display_reach ;;
+	*)
+		grep -qxF "$1" <<<"$(_display_profiles)" || die "No layout '$1' (try: i3ctl display status)"
+		_display_load "$1"
+		;;
+	esac
+}
+
+_display_save() {
+	[[ -n ${1:-} ]] || die "Usage: i3ctl display save NAME"
+	autorandr --save "$1" --force
+	log "Keep it in the dotfiles with: chezmoi add ~/.config/autorandr/$1"
+}
+
+_display_status() {
+	autorandr
+	echo "reach (built in)"
 }
 
 display_cmd() {
 	require xrandr
+	require autorandr
 
 	# Guard: i3 is X11-only
 	if [[ ${XDG_SESSION_TYPE:-} == "wayland" ]]; then
@@ -230,12 +215,11 @@ display_cmd() {
 	fi
 
 	case "${1:-}" in
-	home | ps5 | reach | laptop | auto | status)
-		_display_scan
-		"_display_$1"
+	auto | menu | status) "_display_$1" ;;
+	save) _display_save "${2:-}" ;;
+	"" | -h | --help)
+		die "Usage: i3ctl display {auto|menu|status|save NAME|reach|$(_display_profiles | paste -sd'|')}"
 		;;
-	*)
-		die "Usage: i3ctl display {home|reach|ps5|laptop|auto|status}"
-		;;
+	*) _display_select "$1" ;;
 	esac
 }
