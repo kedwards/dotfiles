@@ -3,7 +3,8 @@
 # Fingerprint login (greetd), sudo and screen lock through fprintd and PAM.
 # Only on machines with a USB reader from a vendor libfprint supports.
 # Enrolling is interactive, so it is left to the user: the bar's fingerprint
-# panel on Hyprland (widgets/FingerprintPanel.qml), or fprintd-enroll.
+# panel on Hyprland (widgets/FingerprintPanel.qml), the bar's fingerprint pill
+# or Mod+Shift+f on i3 (i3ctl fingerprint menu), or fprintd-enroll.
 set -eu
 
 # Synaptics, Goodix, Elan, Validity, Egis, FocalTech, FPC.
@@ -24,6 +25,19 @@ auth	[success=1 default=ignore]	pam_unix.so nullok
 auth	requisite			pam_deny.so
 auth	required			pam_permit.so
 EOF
+{{- if .has_i3 }}
 
-echo "Fingerprint reader set up; enroll a finger from the bar's fingerprint icon, or with fprintd-enroll"
+# i3lock gets the same: i3ctl lock reads the finger with its own fprintd watcher
+# beside i3lock, so i3lock's password check (PAM service "i3lock") must skip
+# pam_fprintd, or Enter would wait on the reader.
+sudo tee /etc/pam.d/i3lock >/dev/null <<'EOF'
+# Written by chezmoi (run_once_install-fingerprint.sh): password only; i3ctl lock
+# reads the fingerprint itself.
+auth	[success=1 default=ignore]	pam_unix.so nullok
+auth	requisite			pam_deny.so
+auth	required			pam_permit.so
+EOF
+{{- end }}
+
+echo "Fingerprint reader set up; enroll a finger from the bar's fingerprint icon (Mod+Shift+f), or with fprintd-enroll"
 {{ end -}}

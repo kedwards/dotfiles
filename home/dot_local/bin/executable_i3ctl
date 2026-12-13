@@ -38,6 +38,10 @@ herdr)
 	source "$BASE_DIR/herdr.sh"
 	herdr_cmd "$@"
 	;;
+fingerprint)
+	source "$BASE_DIR/fingerprint.sh"
+	fingerprint_cmd "$@"
+	;;
 workspace)
 	source "$BASE_DIR/workspace.sh"
 	workspace_cmd "$@"

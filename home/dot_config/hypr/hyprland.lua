@@ -178,6 +178,7 @@ heading("Panels and popups")
 bind(mod .. " + P", panel .. "audio")
 bind(mod .. " + SHIFT + W", panel .. "wifi")
 bind(mod .. " + SHIFT + B", panel .. "bluetooth")
+bind(mod .. " + SHIFT + F", panel .. "fingerprint")
 bind(mod .. " + SHIFT + V", popup .. "wiremix 'Volume Control' wiremix")
 bind(mod .. " + SHIFT + M", popup .. "btop 'System Monitor' btop")
 -- Display layouts (mod+shift+d, XF86Display): i3ctl's menu is xrandr-only; not ported yet.

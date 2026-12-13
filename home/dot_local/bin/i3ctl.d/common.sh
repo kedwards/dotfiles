@@ -42,6 +42,7 @@ Commands:
   network
   system
   herdr
+  fingerprint
   workspace
   display
   power
