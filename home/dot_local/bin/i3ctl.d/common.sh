@@ -23,7 +23,9 @@ popup_toggle() {
 	if grep -q "\"class\":\"$class\"" <<<"$(i3-msg -t get_tree)"; then
 		i3-msg -q "[class=\"^$class\$\"] kill"
 	else
-		setsid alacritty --class "$class" --title "$title" \
+		# Scale 1: Alacritty otherwise reads the laptop panel's physical DPI, grows
+		# itself 1.5x and spills past the size i3 sets.
+		WINIT_X11_SCALE_FACTOR=1 setsid alacritty --class "$class" --title "$title" \
 			--config-file "$HOME/.config/i3/popup.alacritty.toml" -e "$@" </dev/null &>/dev/null &
 	fi
 }
@@ -38,6 +40,7 @@ Commands:
   audio
   bluetooth
   network
+  system
   workspace
   display
   power

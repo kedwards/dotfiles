@@ -30,6 +30,10 @@ network)
 	source "$BASE_DIR/network.sh"
 	network_cmd "$@"
 	;;
+system)
+	source "$BASE_DIR/system.sh"
+	system_cmd "$@"
+	;;
 workspace)
 	source "$BASE_DIR/workspace.sh"
 	workspace_cmd "$@"

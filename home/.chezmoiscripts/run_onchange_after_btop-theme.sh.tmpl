@@ -1,0 +1,19 @@
+{{ if .has_i3 -}}
+#!/bin/bash
+# btop (i3ctl system monitor) in Tokyo Night on the popup's background. btop
+# rewrites btop.conf itself, so set only these keys rather than owning the file.
+set -eu
+
+conf="$HOME/.config/btop/btop.conf"
+mkdir -p "${conf%/*}"
+touch "$conf"
+set_key() {
+	if grep -q "^$1 = " "$conf"; then
+		sed -i "s|^$1 = .*|$1 = $2|" "$conf"
+	else
+		echo "$1 = $2" >>"$conf"
+	fi
+}
+set_key color_theme '"tokyo-night"'
+set_key theme_background false
+{{ end -}}
