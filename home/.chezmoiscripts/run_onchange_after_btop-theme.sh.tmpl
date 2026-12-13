@@ -1,6 +1,6 @@
-{{ if .has_i3 -}}
+{{ if or .has_i3 .has_hyprland -}}
 #!/bin/bash
-# btop (i3ctl system monitor) in Tokyo Night on the popup's background. btop
+# btop (i3ctl system monitor, quickshell bar icon) in Tokyo Night on the popup's background. btop
 # rewrites btop.conf itself, so set only these keys rather than owning the file.
 set -eu
 

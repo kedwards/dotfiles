@@ -43,7 +43,7 @@ PanelWindow {
   Row {
     anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 14
-    SystemStats {}
+    SystemMonitor {}
     Monitors { bar: bar }
     BluetoothPanel { bar: bar }
     WifiPanel { bar: bar }

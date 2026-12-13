@@ -67,6 +67,8 @@ hl.animation({ leaf = "workspaces", enabled = false })
 
 -- The system menu's About (fastfetch in alacritty) floats centered, like Omarchy's.
 hl.window_rule({ name = "about", match = { class = "^about$" }, float = true, center = true })
+-- The bar's system icon opens btop the same way, at i3's popup size.
+hl.window_rule({ name = "btop", match = { class = "^btop$" }, float = true, size = "1280 800", center = true })
 
 -- Omarchy-style bindings.
 bind("ALT + RETURN", terminal)
