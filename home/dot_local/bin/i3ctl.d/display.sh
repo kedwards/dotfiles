@@ -9,11 +9,11 @@ set -Eeuo pipefail
 #   ps5     home without the left BenQ (it is showing the PS5); never automatic
 #   laptop  laptop panel only
 # autorandr also applies them on hotplug. Built in here, for monitors with no
-# saved profile:
-#   reach   every external monitor side by side, laptop panel on the right
+# saved profile (run `i3ctl display save work` there to make it automatic):
+#   work    every external monitor side by side, laptop panel on the right
 #
-#   i3ctl display auto        detected profile, else reach, else laptop panel only
-#   i3ctl display NAME        load profile NAME, or reach
+#   i3ctl display auto        detected profile, else work, else laptop panel only
+#   i3ctl display NAME        load layout NAME
 #   i3ctl display save NAME   save the current layout as profile NAME
 #   i3ctl display menu        pick a layout with rofi
 #   i3ctl display status      profiles, with (detected) and (current) marks
@@ -109,7 +109,7 @@ _display_need_panel() {
 	[[ -n $DISPLAY_PANEL ]] || die "Laptop panel (eDP-*) not connected"
 }
 
-_display_reach() {
+_display_work() {
 	local -a externals entries=()
 	local out x=0
 	_display_scan
@@ -123,8 +123,8 @@ _display_reach() {
 	done
 	entries+=("$DISPLAY_PANEL:$x:0")
 
-	_display_apply reach "${entries[@]}"
-	log "Applied reach layout (${externals[*]} $DISPLAY_PANEL, side by side)"
+	_display_apply work "${entries[@]}"
+	log "Applied work layout (${externals[*]} $DISPLAY_PANEL, side by side)"
 }
 
 # Laptop panel only, for machines without a saved laptop profile.
@@ -155,7 +155,7 @@ _display_auto() {
 	mapfile -t externals < <(_display_externals)
 	if ((${#externals[@]} > 0)); then
 		log "No saved profile for ${externals[*]}"
-		_display_reach
+		_display_work
 	else
 		_display_panel_only
 	fi
@@ -170,24 +170,28 @@ _display_profiles() {
 	return 0
 }
 
+# The four layouts first, then any other saved profiles.
 _display_menu() {
 	require rofi
 	local choice
 	choice="$({
-		echo auto
+		printf '%s\n' home work ps5 laptop
 		_display_profiles
-		echo reach
 	} | awk '!seen[$0]++' |
 		rofi -dmenu -i -p "Display" -theme "$HOME/.config/i3/rofi/powerprofiles.rasi" \
-			-theme-str 'listview { lines: 6; }')" || return 0
+			-theme-str 'listview { lines: 4; }')" || return 0
 	[[ -n $choice ]] && _display_select "$choice"
 }
 
 _display_select() {
 	case "$1" in
 	auto) _display_auto ;;
-	reach) _display_reach ;;
 	*)
+		# A saved work profile wins over the built-in one.
+		if [[ $1 == work ]] && ! grep -qxF work <<<"$(_display_profiles)"; then
+			_display_work
+			return
+		fi
 		grep -qxF "$1" <<<"$(_display_profiles)" || die "No layout '$1' (try: i3ctl display status)"
 		_display_load "$1"
 		;;
@@ -202,7 +206,7 @@ _display_save() {
 
 _display_status() {
 	autorandr
-	echo "reach (built in)"
+	grep -qxF work <<<"$(_display_profiles)" || echo "work (built in)"
 }
 
 display_cmd() {
@@ -218,7 +222,7 @@ display_cmd() {
 	auto | menu | status) "_display_$1" ;;
 	save) _display_save "${2:-}" ;;
 	"" | -h | --help)
-		die "Usage: i3ctl display {auto|menu|status|save NAME|reach|$(_display_profiles | paste -sd'|')}"
+		die "Usage: i3ctl display {home|work|ps5|laptop|auto|menu|status|save NAME}"
 		;;
 	*) _display_select "$1" ;;
 	esac
