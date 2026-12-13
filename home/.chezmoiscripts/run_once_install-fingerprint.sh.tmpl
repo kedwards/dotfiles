@@ -16,6 +16,12 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y fprintd libpam-fprintd
 # Adds pam_fprintd to common-auth: greetd and sudo try the finger, then fall back to the password.
 sudo pam-auth-update --enable fprintd
 
+# A finger login hands pam_gnome_keyring no password, so the login keyring stays
+# locked and apps prompt for it. With LUKS, the usual fix is a blank keyring
+# password (stored unencrypted; readable by anything running as you): set it in
+# seahorse, or delete ~/.local/share/keyrings/login.keyring and leave the
+# password empty when the next app asks to create it.
+
 # hyprlock reads the finger itself (fprintd over D-Bus, alongside the password
 # field), so its password check must not go through pam_fprintd as well: with
 # it, Enter would wait for the reader first. hyprlock.conf uses this service.
