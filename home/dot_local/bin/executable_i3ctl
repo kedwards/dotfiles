@@ -26,6 +26,10 @@ bluetooth)
 	source "$BASE_DIR/bluetooth.sh"
 	bluetooth_cmd "$@"
 	;;
+network)
+	source "$BASE_DIR/network.sh"
+	network_cmd "$@"
+	;;
 workspace)
 	source "$BASE_DIR/workspace.sh"
 	workspace_cmd "$@"

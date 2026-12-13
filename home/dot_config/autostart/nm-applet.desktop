@@ -1,0 +1,6 @@
+[Desktop Entry]
+# Overrides /etc/xdg/autostart/nm-applet.desktop: on i3, networking is the
+# polybar pill, the rofi menu (i3ctl network menu) and nmtui, not nm-applet's tray.
+Type=Application
+Name=Network
+Hidden=true

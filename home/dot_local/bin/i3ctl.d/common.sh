@@ -37,6 +37,7 @@ Commands:
   brightness
   audio
   bluetooth
+  network
   workspace
   display
   power
