@@ -1,6 +1,6 @@
 // Screensaver: black on every monitor with a slowly drifting clock; any key,
 // click or mouse move ends it. Start with `quickshell ipc call screensaver start`
-// (the system menu does this). It hides the desktop but does not lock it.
+// (the power panel's Screensaver row does this). It hides the desktop but does not lock it.
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland

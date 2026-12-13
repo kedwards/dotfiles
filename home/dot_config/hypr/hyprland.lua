@@ -69,7 +69,7 @@ hl.config({
 -- Snappy: short animations, no workspace slide.
 hl.animation({ leaf = "workspaces", enabled = false })
 
--- The system menu's About (fastfetch in alacritty) floats centered, like Omarchy's.
+-- The power panel's About (fastfetch in alacritty) floats centered.
 hl.window_rule({ name = "about", match = { class = "^about$" }, float = true, center = true })
 -- The bar's system icon opens btop the same way, at i3's popup size.
 hl.window_rule({ name = "btop", match = { class = "^btop$" }, float = true, size = "1280 800", center = true })
@@ -149,7 +149,7 @@ end)
 
 -- Session (70-power.conf, 80-binds.conf). i3's in-place restart has no
 -- Hyprland equivalent, so mod+shift+r restarts the bar instead.
-bind(mod .. " + SHIFT + E", "quickshell ipc call menu toggle")
+bind(mod .. " + SHIFT + E", panel .. "system")
 bind(mod .. " + SHIFT + P", panel .. "power")
 bind(mod .. " + ESCAPE", "hyprlock")
 bind(mod .. " + Z", "~/.local/bin/hypr-keybinds")

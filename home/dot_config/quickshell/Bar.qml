@@ -22,7 +22,7 @@ PanelWindow {
   // Open/close a panel by name; `quickshell ipc call panel toggle <name>` (shell.qml)
   // calls this on the focused monitor's bar, so keybinds match the i3ctl menus.
   function togglePanel(name) {
-    const panel = { monitors, bluetooth, wifi, audio, power: battery }[name]
+    const panel = { monitors, bluetooth, wifi, audio, power: battery, system }[name]
     if (panel) panel.toggle()
   }
 
@@ -57,10 +57,6 @@ PanelWindow {
     Audio { id: audio; bar: bar }
     Battery { id: battery; bar: bar }
     Tray { bar: bar }
-    // System menu: lock, screensaver, suspend, logout, reboot, shutdown, About.
-    PanelButton {
-      icon: "󰐥"
-      onClicked: Quickshell.execDetached(["quickshell", "ipc", "call", "menu", "toggle"])
-    }
+    PowerPanel { id: system; bar: bar }
   }
 }

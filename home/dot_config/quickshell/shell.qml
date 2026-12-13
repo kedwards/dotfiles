@@ -24,7 +24,7 @@ ShellRoot {
     Bar {}
   }
 
-  // `quickshell ipc call panel toggle audio|wifi|bluetooth|power|monitors`
+  // `quickshell ipc call panel toggle audio|wifi|bluetooth|power|system|monitors`
   // (Hyprland keybinds): opens that panel on the focused monitor's bar.
   IpcHandler {
     target: "panel"
@@ -42,6 +42,5 @@ ShellRoot {
 
   // One launcher; Hyprland opens it on the focused monitor.
   Launcher {}
-  SystemMenu {}
   Screensaver {}
 }
