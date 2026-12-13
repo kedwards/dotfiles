@@ -1,4 +1,4 @@
-// i3 app launcher: drops down under the polybar launcher button (top left)
+// i3 app launcher: centred palette, 2 columns with icons
 @theme "dark_theme.rasi"
 
 configuration {
@@ -10,11 +10,7 @@ configuration {
 }
 
 window {
-  width:    640px;
-  location: north west;
-  anchor:   north west;
-  x-offset: 8px;
-  y-offset: 38px;
+  width:    720px;
 }
 
 listview {

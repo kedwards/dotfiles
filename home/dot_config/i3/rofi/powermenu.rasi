@@ -1,4 +1,4 @@
-// i3 power menu: drops down under the polybar power button (top right)
+// i3 power menu: small centred palette
 @theme "dark_theme.rasi"
 
 configuration {
@@ -7,17 +7,9 @@ configuration {
 }
 
 window {
-  width:    220px;
-  location: north east;
-  anchor:   north east;
-  x-offset: -8px;
-  y-offset: 38px;
+  width:    360px;
 }
 
 listview {
   lines: 7;
-}
-
-mainbox {
-  children: [ listview ];
 }

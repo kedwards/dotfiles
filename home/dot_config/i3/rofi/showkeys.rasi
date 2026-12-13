@@ -1,4 +1,4 @@
-// i3 keybinding overlay: centred, wide enough for key + description
+// i3 keybinding list: wide centred palette
 @theme "dark_theme.rasi"
 
 configuration {
@@ -8,8 +8,6 @@ configuration {
 
 window {
   width:    720px;
-  location: center;
-  anchor:   center;
 }
 
 listview {

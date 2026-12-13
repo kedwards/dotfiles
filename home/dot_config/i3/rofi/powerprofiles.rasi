@@ -1,5 +1,4 @@
-// i3 small pickers (power profile, display layout): drop down under
-// their polybar buttons (top right)
+// i3 small pickers (power profile, display layout): centred palette
 @theme "dark_theme.rasi"
 
 configuration {
@@ -8,17 +7,9 @@ configuration {
 }
 
 window {
-  width:    240px;
-  location: north east;
-  anchor:   north east;
-  x-offset: -8px;
-  y-offset: 38px;
+  width:    360px;
 }
 
 listview {
   lines: 3;
-}
-
-mainbox {
-  children: [ listview ];
 }

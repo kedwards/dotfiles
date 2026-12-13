@@ -1,8 +1,8 @@
 /*******************************************************
  * i3 rofi theme: Tokyo Night, matching polybar
- * (~/.config/polybar/config.ini). Menus import this and
- * set only their size and position; y-offset 38px clears
- * the 30px bar.
+ * (~/.config/polybar/config.ini). Every menu is a centred
+ * command palette with a search field; menus importing this
+ * set only their width and line count.
  *******************************************************/
 
 configuration {
@@ -26,6 +26,8 @@ configuration {
  * "screenshot" fakes transparency for the corners.
  * ------------------------------------------------- */
 window {
+  location: center;
+  anchor: center;
   transparency: "screenshot";
   background-color: @bg;
   border: 2px;
