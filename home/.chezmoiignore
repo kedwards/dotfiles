@@ -44,3 +44,7 @@
 {{ if eq .desktop "none" }}
 .local/bin/wallpaper
 {{ end }}
+
+{{ if or (eq .desktop "none") (not .is_debian) }}
+.gnupg/gpg-agent.conf
+{{ end }}
