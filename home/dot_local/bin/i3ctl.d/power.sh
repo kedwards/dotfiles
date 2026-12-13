@@ -72,54 +72,33 @@ power_profile_menu() {
 	require rofi
 
 	local theme="$HOME/.config/i3/rofi/powerprofiles.rasi"
-
-	local current
+	local current profile icon label row=0 i choice
+	local -a profiles rows
 	current="$(powerprofilesctl get 2>/dev/null || true)"
-
-	# mapfile -t profiles < <(powerprofilesctl list | awk '{print $1}')
 	mapfile -t profiles < <(powerprofilesctl list | awk -F: '/^[* ]*[a-zA-Z0-9-]+:$/ {gsub(/[* ]/, "", $1); print $1}')
 
 	[[ ${#profiles[@]} -gt 0 ]] || die "No power profiles available"
 
-	local entries=()
-	for profile in "${profiles[@]}"; do
-		local label
+	# Same Nerd Font icons as the polybar profile pill; current one preselected.
+	for i in "${!profiles[@]}"; do
+		profile="${profiles[$i]}"
 		case "$profile" in
-		performance) label="⚡ Performance" ;;
-		balanced) label="⚖ Balanced" ;;
-		power-saver) label=" Power Saver" ;;
-		*) label="$profile" ;;
+		performance) icon=$'\uf135' label="Performance" ;; # rocket
+		balanced) icon=$'\uf24e' label="Balanced" ;;       # scale
+		power-saver) icon=$'\uf06c' label="Power Saver" ;; # leaf
+		*) icon=$'\uf0e7' label="$profile" ;;              # bolt
 		esac
-
-		if [[ $profile == "$current" ]]; then
-			label="<span foreground='#00ff00'>$label ●</span>"
-		fi
-
-		entries+=("$profile::$label")
+		rows+=("$icon  $label")
+		[[ $profile == "$current" ]] && row=$i
 	done
 
-	local choice
-	choice="$(
-		printf "%s\n" "${entries[@]#*::}" |
-			rofi -dmenu \
-				-markup-rows \
-				-i \
-				-p "Power Profile" \
-				-theme "$theme" \
-				-mesg "<b>Current:</b> $current"
-	)"
+	choice="$(printf '%s\n' "${rows[@]}" |
+		rofi -dmenu -i -p "Power Profile" -format i -selected-row "$row" \
+			-theme "$theme")" || return 0
+	[[ $choice =~ ^[0-9]+$ ]] || return 0
 
-	[[ -n $choice ]] || exit 0
-
-	for entry in "${entries[@]}"; do
-		local key="${entry%%::*}"
-		local value="${entry#*::}"
-		if [[ $choice == "$value" ]]; then
-			powerprofilesctl set "$key"
-			notify_if_available "Power Profile Changed" "New profile: $key"
-			return
-		fi
-	done
+	powerprofilesctl set "${profiles[$choice]}"
+	notify_if_available "Power Profile Changed" "New profile: ${profiles[$choice]}"
 }
 
 notify_if_available() {
