@@ -4,7 +4,7 @@
 // use Process + StdioCollector.
 //
 // Like the i3 polybar module: one gauge icon instead of CPU and memory numbers.
-// Blue normally, yellow at 75% and red at 90% of CPU load (1-minute load per
+// Coloured like the other icons normally, yellow at 75% and red at 90% of CPU load (1-minute load per
 // core) or memory use, with the busier one's percentage shown only then.
 // Click opens btop in a floating terminal (Hyprland rule on app-id "btop");
 // clicking again closes it.
@@ -20,8 +20,9 @@ PanelButton {
   readonly property bool cpuBusier: cpu >= mem
   readonly property int pct: cpuBusier ? cpu : mem
 
-  icon: pct >= 75 ? ` ${cpuBusier ? "CPU" : "MEM"} ${pct}%` : ""
-  color: pct >= 90 ? Theme.urgent : pct >= 75 ? Theme.warn : Theme.accent
+  // nf-md-gauge (U+F029A), the same Material Design set as the other bar icons.
+  icon: "󰊚" + (pct >= 75 ? ` ${cpuBusier ? "CPU" : "MEM"} ${pct}%` : "")
+  color: pct >= 90 ? Theme.urgent : pct >= 75 ? Theme.warn : hovered ? Theme.accent : Theme.fg
 
   // ^alacritty: pkill -f would otherwise also match the sh -c running it.
   onClicked: Quickshell.execDetached(["sh", "-c",
