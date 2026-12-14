@@ -6,6 +6,7 @@ awscli = "latest"
 bat = "latest"
 chezmoi = "latest"
 claude = "latest"
+eza = "latest"
 fd = "latest"
 fzf = "latest"
 github-cli = "latest"
@@ -51,6 +52,7 @@ python = { version = "3.14", lazy = true }
 rclone = { version = "latest", lazy = true }
 rust = { version = "latest", lazy = true }
 task = { version = "latest", lazy = true }
+xh = { version = "latest", lazy = true }
 
 [settings]
 minimum_release_age = "0s"
