@@ -1,0 +1,4 @@
+! Loaded by i3 (~/.config/i3/conf.d/10-autostart.conf). Pointer theme and size
+! for X apps that read resources instead of XCURSOR_* (see start-i3).
+Xcursor.theme: Adwaita
+Xcursor.size:  24

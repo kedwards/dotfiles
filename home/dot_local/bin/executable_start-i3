@@ -6,4 +6,9 @@
 # this, Alacritty (winit) reads the panel's physical DPI and draws 1.5x there.
 export WINIT_X11_SCALE_FACTOR=1
 
+# Pointer size. Without it Xcursor derives the size from 96 DPI and draws a
+# tiny 16px pointer. 24 matches Hyprland (~/.config/hypr/hyprland.lua).
+export XCURSOR_THEME=Adwaita
+export XCURSOR_SIZE=24
+
 exec startx /usr/bin/i3 -- -keeptty
