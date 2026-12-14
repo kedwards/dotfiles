@@ -1,0 +1,59 @@
+#!/bin/bash
+# Bootstraps ~/.config/nvim: plugins from the vim.pack lockfile, Mason tools,
+# and treesitter parsers. Re-runs when the lockfile, parser list or this script changes.
+# lock hash: {{ include "dot_config/nvim/nvim-pack-lock.json" | sha256sum }}
+# parsers hash: {{ include "dot_config/nvim/lua/plugins/treesitter.lua" | sha256sum }}
+set -eu
+
+# Mason packages. Edit this list to add or remove tools.
+tools=(
+	tree-sitter-cli
+	lua-language-server stylua
+	gopls gofumpt goimports-reviser
+	ruff
+	typescript-language-server biome
+	yaml-language-server prettier
+	bash-language-server shfmt
+	marksman
+)
+
+# nvim comes from mise (run_onchange_after_install_packages runs first).
+if command -v nvim >/dev/null; then
+	nvim=(nvim)
+else
+	MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+	[ -x "$MISE" ] || {
+		echo "nvim-bootstrap: nvim and mise not found; skipping" >&2
+		exit 0
+	}
+	nvim=("$MISE" exec neovim -- nvim)
+fi
+
+# 1. Loading the config installs plugins at the lockfile revisions,
+#    then install missing Mason tools (blocking in headless mode).
+NVIM_BOOTSTRAP_TOOLS="${tools[*]}" "${nvim[@]}" --headless \
+	-c 'lua
+		local reg = require("mason-registry")
+		reg.refresh()
+		local missing = {}
+		for name in vim.env.NVIM_BOOTSTRAP_TOOLS:gmatch("%S+") do
+			if not reg.is_installed(name) then
+				table.insert(missing, name)
+			end
+		end
+		if #missing > 0 then
+			vim.cmd("MasonInstall " .. table.concat(missing, " "))
+		end' \
+	-c 'qa'
+
+# 2. Build parsers now that the tree-sitter CLI is on PATH (via mason/bin).
+if ! command -v cc >/dev/null; then
+	echo "nvim-bootstrap: no C compiler (cc); skipping treesitter parsers" >&2
+	exit 0
+fi
+"${nvim[@]}" --headless \
+	-c 'lua require("nvim-treesitter").install(require("plugins.treesitter").parsers):wait(600000)' \
+	-c 'qa'
+
+echo
+echo "nvim-bootstrap: done"

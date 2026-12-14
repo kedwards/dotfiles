@@ -1,9 +1,16 @@
--- main branch: needs the tree-sitter CLI to build parsers (npm i -g tree-sitter-cli).
-require("nvim-treesitter").install({
+local M = {}
+
+M.parsers = {
   "bash", "css", "diff", "dockerfile", "go", "html", "javascript", "json",
   "lua", "luadoc", "markdown", "markdown_inline", "python", "query", "regex",
   "sql", "toml", "tsx", "typescript", "vim", "vimdoc", "yaml",
-})
+}
+
+-- main branch builds parsers with the tree-sitter CLI (:MasonInstall tree-sitter-cli).
+-- Skipped until the CLI exists; the chezmoi nvim-bootstrap script installs it.
+if vim.fn.executable("tree-sitter") == 1 then
+  require("nvim-treesitter").install(M.parsers)
+end
 
 vim.api.nvim_create_autocmd("FileType", {
   group = vim.api.nvim_create_augroup("user_treesitter", { clear = true }),
@@ -29,3 +36,5 @@ for key, obj in pairs({
     select.select_textobject(obj, "textobjects")
   end, { desc = obj })
 end
+
+return M
