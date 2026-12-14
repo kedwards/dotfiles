@@ -150,3 +150,25 @@ type = "plugin_action"
 command = "chmarax.herdr-nvim.toggle"
 description = "nvim sidebar"
 
+# Floating LazyGit Popup
+[[keys.command]]
+key = "prefix+alt+g"
+type = "popup"
+command = "lazygit"
+description = "LazyGit (popup)"
+width = "80%"
+height = "80%"
+
+# LazyGit Tab (3-state toggle: open unfocused -> focus -> close)
+[[keys.command]]
+key = "ctrl+alt+t"
+type = "shell"
+command = "~/.config/herdr/lg-toggle.sh tab"
+description = "LazyGit (tab 3-state toggle)"
+
+# LazyGit Side Split (3-state toggle: open unfocused -> focus -> close)
+[[keys.command]]
+key = "ctrl+alt+g"
+type = "shell"
+command = "~/.config/herdr/lg-toggle.sh split"
+description = "LazyGit (split 3-state toggle)"
