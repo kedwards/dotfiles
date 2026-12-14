@@ -22,7 +22,7 @@ new_cwd = "follow"
 # Panes
 split_horizontal = ["prefix+h", "alt+enter"]
 split_vertical = ["prefix+v", "alt+shift+enter"]
-close_pane = ["prefix+x", "alt+esc"]
+close_pane = ["prefix+x", "alt+q"]
 zoom = ["prefix+z", "alt+z"]
 cycle_pane_next = ["prefix+tab", "alt+o"]
 # last_pane = ["prefix+;", "alt+;"]
@@ -32,7 +32,7 @@ focus_pane_down = "ctrl+alt+down"
 focus_pane_up = "ctrl+alt+up"
 focus_pane_right = "ctrl+alt+right"
 
-resize_mode = ["prefix+ctrl+left", "prefix+ctrl+down", "prefix+ctrl+up", "prefix+ctrl+right"]
+resize_mode = "prefix+ctrl+r"
 
 resize_pane_left = "ctrl+alt+shift+left"
 resize_pane_down = "ctrl+alt+shift+down"
@@ -97,17 +97,18 @@ command = "herdr-lazy.manage"
 description = "manage plugins"
 
 ### https://github.com/kedwards/herdr-awst
-[[keys.command]]
-key = "prefix+a"
-type = "plugin_action"
-command = "herdr-awst.login"
-description = "awst login"
+# Not installed - bindings off until `herdr plugin install`
+# [[keys.command]]
+# key = "prefix+a"
+# type = "plugin_action"
+# command = "herdr-awst.login"
+# description = "awst login"
 
-[[keys.command]]
-key = "prefix+shift+a"
-type = "plugin_action"
-command = "herdr-awst.logout"
-description = "awst logout"
+# [[keys.command]]
+# key = "prefix+shift+a"
+# type = "plugin_action"
+# command = "herdr-awst.logout"
+# description = "awst logout"
 
 #[[keys.command]]
 #key = "prefix+shift+c"
@@ -143,9 +144,17 @@ type = "plugin_action"
 command = "sessionizer.close"
 description = "close or remove workspaces"
 
+### https://github.com/alexarthurs/herdr-notes
+# One toggle: opens notes docked right, focuses it, or closes it if focused
+[[keys.command]]
+key = ["prefix+e", "alt+n"]
+type = "plugin_action"
+command = "herdr-notes.open-notes"
+description = "notes: toggle pane"
+
 ### https://github.com/ChmaraX/herdr-nvim
 [[keys.command]]
-key = "prefix+o"
+key = "prefix+shift+e"
 type = "plugin_action"
 command = "chmarax.herdr-nvim.toggle"
 description = "nvim sidebar"
