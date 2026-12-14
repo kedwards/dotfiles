@@ -1,0 +1,152 @@
+onboarding = false
+
+[theme]
+name = "tokyo-night"
+auto_switch = false
+
+#
+# [theme.custom]
+# panel_bg = "reset"
+# surface_dim = "black"
+
+[terminal]
+# Matches -c "#{pane_current_path}" on every split, window, and session
+new_cwd = "follow"
+
+[keys]
+# prefix = "ctrl+space"
+
+# Copy mode
+# copy_mode = ["prefix+[", "alt+v"]
+
+# Panes
+split_horizontal = ["prefix+h", "alt+enter"]
+split_vertical = ["prefix+v", "alt+shift+enter"]
+close_pane = ["prefix+x", "alt+esc"]
+zoom = ["prefix+z", "alt+z"]
+cycle_pane_next = ["prefix+tab", "alt+o"]
+# last_pane = ["prefix+;", "alt+;"]
+
+focus_pane_left = "ctrl+alt+left"
+focus_pane_down = "ctrl+alt+down"
+focus_pane_up = "ctrl+alt+up"
+focus_pane_right = "ctrl+alt+right"
+
+resize_mode = ["prefix+ctrl+left", "prefix+ctrl+down", "prefix+ctrl+up", "prefix+ctrl+right"]
+
+resize_pane_left = "ctrl+alt+shift+left"
+resize_pane_down = "ctrl+alt+shift+down"
+resize_pane_up = "ctrl+alt+shift+up"
+resize_pane_right = "ctrl+alt+shift+right"
+
+# tabs
+new_tab = ["prefix+c", "alt+t"]
+rename_tab = "prefix+r"
+close_tab = "prefix+k"
+switch_tab = ["prefix+1..9", "alt+1..9"]
+previous_tab = ["prefix+p", "alt+left"]
+next_tab = ["prefix+n", "alt+right"]
+
+# move_tab_previous = "alt+shift+left"
+# move_tab_next = "alt+shift+right"
+
+# # Sessions -> workspaces
+# new_workspace = ["prefix+shift+c", "alt+shift+t"]
+# rename_workspace = "prefix+shift+r"
+# close_workspace = "prefix+shift+k"
+# previous_workspace = ["prefix+shift+p", "alt+up"]
+# next_workspace = ["prefix+shift+n", "alt+down"]
+# workspace_picker = ["prefix+w", "alt+w"]
+goto = ["prefix+g", "alt+g"]
+toggle_sidebar = ["prefix+b", "alt+s"]
+
+# herdr's default prefix+shift+p is taken by previous session
+# rename_pane = "prefix+shift+o"
+
+[ui]
+# highlights, borders, and navigation styling
+# accent = "blue"
+
+# kill-window and kill-session never asked
+confirm_close = false
+
+# automatic-rename will name without prompting
+prompt_new_tab_name = false
+
+# intercept mouse input
+mouse_capture = true
+
+# status-right had the zoom flag followed by #h
+tab_bar_right = [{ type = "zoom" }, { type = "hostname" }]
+
+window_title = "{hostname}: {workspace}"
+
+[ui.sidebar.agents]
+rows = [
+  ["state_icon", { token = "$topic", bold = true }],
+]
+
+[worktrees]
+directory = "~/Projects"
+
+### https://github.com/natori-hrj/herdr-lazy
+[[keys.command]]
+key = "prefix+shift+l"
+type = "plugin_action"
+command = "herdr-lazy.manage"
+description = "manage plugins"
+
+### https://github.com/kedwards/herdr-awst
+[[keys.command]]
+key = "prefix+a"
+type = "plugin_action"
+command = "herdr-awst.login"
+description = "awst login"
+
+[[keys.command]]
+key = "prefix+shift+a"
+type = "plugin_action"
+command = "herdr-awst.logout"
+description = "awst logout"
+
+#[[keys.command]]
+#key = "prefix+shift+c"
+#type = "plugin_action"
+#command = "herdr-awst.connect"
+#description = "awst connect"
+
+### https://github.com/CowboyVang/herdr-which-key
+[[keys.command]]
+key = "prefix+space"
+type = "popup"
+command = "sh ~/.config/herdr/plugins/config/cowboyvang.which-key/launch.sh"
+description = "which-key: show prefix bindings"
+width = "78%"
+height = "62%"
+
+### https://github.com/andrewchng/herdr-sessionizer
+[[keys.command]]
+key = "prefix+f"
+type = "plugin_action"
+command = "sessionizer.open"
+description = "open project workspace"
+
+[[keys.command]]
+key = "prefix+up"
+type = "plugin_action"
+command = "sessionizer.worktree-open"
+description = "open worktree workspace"
+
+[[keys.command]]
+key = "prefix+down"
+type = "plugin_action"
+command = "sessionizer.close"
+description = "close or remove workspaces"
+
+### https://github.com/ChmaraX/herdr-nvim
+[[keys.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.toggle"
+description = "nvim sidebar"
+
