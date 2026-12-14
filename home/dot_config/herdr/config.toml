@@ -146,8 +146,15 @@ description = "close or remove workspaces"
 
 ### https://github.com/alexarthurs/herdr-notes
 # One toggle: opens notes docked right, focuses it, or closes it if focused
+# One key per entry: herdr-which-key crashes on array keys in [[keys.command]]
 [[keys.command]]
-key = ["prefix+e", "alt+n"]
+key = "prefix+e"
+type = "plugin_action"
+command = "herdr-notes.open-notes"
+description = "notes: toggle pane"
+
+[[keys.command]]
+key = "alt+n"
 type = "plugin_action"
 command = "herdr-notes.open-notes"
 description = "notes: toggle pane"
@@ -158,6 +165,12 @@ key = "prefix+shift+e"
 type = "plugin_action"
 command = "chmarax.herdr-nvim.toggle"
 description = "nvim sidebar"
+
+[[keys.command]]
+key = "prefix+o"
+type = "plugin_action"
+command = "chmarax.herdr-nvim.pick-file"
+description = "open file from agent output"
 
 # Floating LazyGit Popup
 [[keys.command]]
