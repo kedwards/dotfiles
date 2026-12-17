@@ -48,10 +48,7 @@ ShellRoot {
   }
 
   // One launcher; Hyprland opens it on the focused monitor.
-  LazyLoader {
-    active: Wm.isHyprland
-    Launcher {}
-  }
+  Launcher {}
   LazyLoader {
     active: Wm.isHyprland
     Screensaver {}

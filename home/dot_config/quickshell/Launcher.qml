@@ -1,15 +1,18 @@
 // App launcher laid out like the i3 rofi menu: an "Apps:" prompt over a
 // 3-column grid of icon + name. Open/close with `quickshell ipc call launcher toggle`.
 // Type to filter, arrows to move, Enter to launch, Esc or click outside to close.
+// The card is built once and moved into the window for the running WM: a
+// full-screen transparent layer-shell window under Hyprland (a click outside
+// the card closes it), a centred FloatingWindow under i3 (losing focus closes it).
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import QtQuick
 
-PanelWindow {
+Scope {
   id: root
-  visible: false
+  property bool visible: false
 
   readonly property int columns: 3
   readonly property int rows: 10
@@ -47,20 +50,8 @@ PanelWindow {
     function toggle(): void { root.visible ? root.visible = false : root.open() }
   }
 
-  // Full-screen and transparent so a click outside the card closes it.
-  anchors { top: true; bottom: true; left: true; right: true }
-  color: "transparent"
-  exclusionMode: ExclusionMode.Ignore
-  WlrLayershell.layer: WlrLayer.Overlay
-  WlrLayershell.namespace: "launcher"
-  WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-
-  MouseArea {
-    anchors.fill: parent
-    onClicked: root.visible = false
-  }
-
   Rectangle {
+    id: card
     anchors.centerIn: parent
     width: 900
     height: column.implicitHeight + 40
@@ -147,6 +138,56 @@ PanelWindow {
             onClicked: root.launch(cell.modelData)
           }
         }
+      }
+    }
+  }
+
+  FocusGrab {
+    active: root.visible
+    focused: card.Window.active
+    onCleared: root.visible = false
+  }
+
+  LazyLoader {
+    active: Wm.isHyprland
+    // Full-screen and transparent so a click outside the card closes it.
+    PanelWindow {
+      visible: root.visible
+      anchors { top: true; bottom: true; left: true; right: true }
+      color: "transparent"
+      exclusionMode: ExclusionMode.Ignore
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.namespace: "launcher"
+      WlrLayershell.keyboardFocus: visible ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+      MouseArea {
+        anchors.fill: parent
+        onClicked: root.visible = false
+      }
+      Component.onCompleted: card.parent = contentItem
+    }
+  }
+
+  LazyLoader {
+    active: !Wm.isHyprland
+    FloatingWindow {
+      id: x11Window
+      title: "qs-launcher"
+      visible: root.visible
+      implicitWidth: card.width
+      implicitHeight: card.height
+      color: Theme.bg
+      Component.onCompleted: card.parent = contentItem
+      onVisibleChanged: if (visible) place.run()
+      // The card shrinks with the search results; keep it centred.
+      onImplicitHeightChanged: if (visible) place.run()
+
+      I3Float {
+        id: place
+        title: x11Window.title
+        w: card.width
+        h: card.height
+        center: true
       }
     }
   }
