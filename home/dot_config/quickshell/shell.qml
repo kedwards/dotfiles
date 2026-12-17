@@ -1,3 +1,5 @@
+//@ pragma UseQApplication
+// (QApplication: tray menus are Qt platform menus and need it.)
 //@ pragma IconTheme Adwaita
 // (Adwaita, as GTK: without it Qt has no icon theme under i3 and tray icons
 // such as update-notifier's *-symbolic ones show as missing.)
