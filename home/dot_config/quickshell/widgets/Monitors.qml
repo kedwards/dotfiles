@@ -23,8 +23,12 @@ PanelButton {
   property var layouts: []       // `displayctl layouts`
   property var dotfiles: null    // `displayctl dotfiles-status <layout>`
   property int selected: 0       // index into st.monitors
-  property int countdown: 0      // seconds left before displayctl reverts
+  property int countdown: 0      // seconds left before displayctl reverts (from `list`)
   property bool askName: false   // Keep with no saved layout for these monitors
+  property string message: ""    // last error (apply failed, name taken)
+  // A change is on its way: ignore new ones until it lands (a second apply
+  // started meanwhile would be dropped).
+  readonly property bool busy: applyProc.running || revertProc.running || loadProc.running
   readonly property var sel: st?.monitors?.[selected] ?? null
   readonly property int enabledCount: st ? st.monitors.filter(m => m.enabled).length : 0
 
@@ -33,6 +37,7 @@ PanelButton {
     id: ch
     property string label
     property var items: []
+    enabled: !root.busy
     spacing: 6
     width: parent?.width ?? 0
     BarText { text: ch.label; color: Theme.dim; font { pixelSize: Theme.fontSize - 2; bold: true } }
@@ -58,6 +63,8 @@ PanelButton {
   }
 
   function apply(state) {
+    if (busy) return
+    message = ""
     applyProc.command = ["sh", "-c", "printf '%s' \"$1\" | displayctl apply", "sh", JSON.stringify(state)]
     applyProc.running = true
   }
@@ -70,6 +77,7 @@ PanelButton {
 
   function keep() {
     countdown = 0
+    message = ""
     keepProc.running = true
   }
 
@@ -92,6 +100,9 @@ PanelButton {
       onStreamFinished: {
         try { root.st = JSON.parse(text) } catch (e) { return }
         if (root.selected >= root.st.monitors.length) root.selected = 0
+        // The countdown is displayctl's: shown in every bar's panel, and still
+        // right if the bar that made the change went away with its monitor.
+        root.countdown = root.st.pending?.seconds ?? 0
         if (root.st.layout) {
           dotProc.command = ["displayctl", "dotfiles-status", root.st.layout]
           dotProc.running = true
@@ -114,8 +125,10 @@ PanelButton {
   }
   Process {
     id: applyProc
+    stderr: StdioCollector { id: applyErr }
     onExited: code => {
-      if (code === 0) root.countdown = 15
+      if (code !== 0) root.message = code === 2 ? "Not applied: no monitor would be on"
+                                               : "Change failed; reverting shortly"
       root.refresh()
     }
   }
@@ -134,7 +147,13 @@ PanelButton {
   }
   Process {
     id: saveProc
-    onExited: root.refresh()
+    onExited: code => {
+      // 2: no saved layout matches these monitors (needs a name);
+      // 3: that name belongs to another set of monitors.
+      if (code === 2) root.askName = true
+      else if (code === 3) { root.askName = true; root.message = "That name is used by another layout" }
+      root.refresh()
+    }
   }
   Process {
     id: loadProc
@@ -201,6 +220,7 @@ PanelButton {
     // --- the layout canvas ------------------------------------------------------
     Rectangle {
       id: canvas
+      enabled: !root.busy
       width: parent.width
       height: 190
       color: Theme.selected
@@ -266,8 +286,12 @@ PanelButton {
         anchors.right: parent.right
         // The last monitor that is on can't be turned off.
         visible: root.sel !== null && !(root.sel.enabled && root.enabledCount === 1)
+        enabled: !root.busy
         checked: root.sel?.enabled ?? false
-        onToggled: root.edit(m => m.enabled = !m.enabled)
+        onToggled: {
+          if (root.sel.enabled) root.edit(m => m.enabled = false)
+          else root.apply(Object.assign({}, root.st, { monitors: DL.placeRight(root.st.monitors, root.selected) }))
+        }
       }
     }
 
@@ -287,7 +311,7 @@ PanelButton {
         }).sort((a, b) => b.width * b.height - a.width * a.height)
         const shown = sizes.slice(0, 8)
         if (!shown.some(md => md.width === m.mode.width && md.height === m.mode.height))
-          shown.splice(7, 1, sizes.find(md => md.width === m.mode.width && md.height === m.mode.height))
+          shown.splice(7, 1, sizes.find(md => md.width === m.mode.width && md.height === m.mode.height) ?? m.mode)
         for (const md of shown) {
           const k = `${md.width}×${md.height}`
           out.push({ text: k, active: md.width === m.mode.width && md.height === m.mode.height,
@@ -366,6 +390,12 @@ PanelButton {
       }
     }
 
+    BarText {
+      visible: root.message !== ""
+      text: root.message
+      color: Theme.urgent
+    }
+
     // --- confirm ------------------------------------------------------------------
     Rectangle {
       width: parent.width
@@ -388,7 +418,8 @@ PanelButton {
     Rectangle {
       width: parent.width
       height: 40
-      visible: root.askName
+      // Not while a newer change is unconfirmed: Save would store it.
+      visible: root.askName && root.countdown === 0
       color: Theme.selected
       border { width: 1; color: Theme.accent }
       BarText {

@@ -144,12 +144,15 @@ be_apply_state() {
 		.monitors[] as $m
 		| ($live.monitors[] | select(.id == $m.id) | .output) as $out
 		| [$out, $m.enabled, $m.primary, $m.x, $m.y, $m.mode.width, $m.mode.height, $m.mode.refresh, $m.rotation] | @tsv' "$file")
-	((${#args[@]})) || die "apply: none of the state's monitors is connected"
-	xrandr "${args[@]}"
+	((${#args[@]})) || {
+		echo "displayctl: apply: none of the state's monitors is connected" >&2
+		return 1
+	}
+	xrandr "${args[@]}" || return 1
 	local hook="${XDG_CONFIG_HOME:-$HOME/.config}/autorandr/postswitch"
 	# No profile name: the hook then only redraws the wallpaper, with no
 	# "Display: NAME" notification on every change made from the panel.
-	[[ -x $hook ]] && AUTORANDR_CURRENT_PROFILE='' "$hook" >/dev/null 2>&1
+	[[ -x $hook ]] && { AUTORANDR_CURRENT_PROFILE='' "$hook" >/dev/null 2>&1 || true; }
 	return 0
 }
 

@@ -49,8 +49,11 @@ hypr_rule_tables() {
 be_apply_state() {
 	local lua
 	lua="$(hypr_rule_tables "$1" | cut -f2 | sed 's/^/hl.monitor(/; s/$/)/')"
-	[[ -n $lua ]] || die "apply: empty state"
-	[[ "$(hyprctl eval "$lua")" == ok ]] || die "apply: hyprctl eval failed"
+	[[ -n $lua ]] || return 1
+	[[ "$(hyprctl eval "$lua")" == ok ]] || {
+		echo "displayctl: apply: hyprctl eval failed" >&2
+		return 1
+	}
 }
 
 # Layout file: a Lua table hyprland.lua (restore-layouts.lua) reads with dofile.

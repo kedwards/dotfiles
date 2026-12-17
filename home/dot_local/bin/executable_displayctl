@@ -30,11 +30,18 @@ source "$BASE/$WM.sh"
 
 cmd="${1:-}"
 shift || true
+# Changes run one at a time (the revert timer's revert included).
+case "$cmd" in
+apply | keep | revert | save | load)
+	exec 9>"$RUN/lock"
+	flock 9
+	;;
+esac
 case "$cmd" in
 list) cmd_list ;;
 apply) cmd_apply ;;
 keep) cmd_keep ;;
-revert) cmd_revert ;;
+revert) cmd_revert "$@" ;;
 save) cmd_save "${1:-}" ;;
 load) cmd_load "${1:?Usage: displayctl load NAME}" ;;
 layouts) cmd_layouts ;;

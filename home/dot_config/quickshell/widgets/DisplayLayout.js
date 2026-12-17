@@ -146,3 +146,16 @@ function extended(state) {
   st.mirror = false
   return st
 }
+
+// Turn monitor idx on, to the right of the monitors already on (a disabled
+// monitor has no position of its own), at its current or largest mode.
+function placeRight(monitors, idx) {
+  const out = monitors.map(m => Object.assign({}, m))
+  const me = out[idx]
+  const on = out.filter((m, i) => i !== idx && m.enabled)
+  me.enabled = true
+  if (!me.modes.some(md => md.width === me.mode.width && md.height === me.mode.height)) me.mode = bestMode(me)
+  me.x = on.length ? Math.max(...on.map(m => m.x + logicalSize(m).w)) : 0
+  me.y = on.length ? Math.min(...on.map(m => m.y)) : 0
+  return normalise(out)
+}
