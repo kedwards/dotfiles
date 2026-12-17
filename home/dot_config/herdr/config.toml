@@ -42,7 +42,7 @@ resize_pane_right = "ctrl+alt+shift+right"
 # tabs
 new_tab = ["prefix+c", "alt+t"]
 rename_tab = "prefix+r"
-close_tab = "prefix+k"
+close_tab = ["prefix+shift+x", "alt+x"]
 switch_tab = ["prefix+1..9", "alt+1..9"]
 previous_tab = ["prefix+p", "alt+left"]
 next_tab = ["prefix+n", "alt+right"]
@@ -161,16 +161,11 @@ description = "notes: toggle pane"
 
 ### https://github.com/ChmaraX/herdr-nvim
 [[keys.command]]
-key = "prefix+shift+e"
+# key = "prefix+shift+e"
+key = "alt+e"
 type = "plugin_action"
 command = "chmarax.herdr-nvim.toggle"
 description = "nvim sidebar"
-
-[[keys.command]]
-key = "prefix+o"
-type = "plugin_action"
-command = "chmarax.herdr-nvim.pick-file"
-description = "open file from agent output"
 
 # Floating LazyGit Popup
 [[keys.command]]
