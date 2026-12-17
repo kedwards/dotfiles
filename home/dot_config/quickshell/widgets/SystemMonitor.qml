@@ -3,7 +3,7 @@
 // for any file (temperatures, /sys/...). For command output instead of a file,
 // use Process + StdioCollector.
 //
-// Like the i3 polybar module: one gauge icon instead of CPU and memory numbers.
+// One gauge icon instead of CPU and memory numbers.
 // Coloured like the other icons normally, yellow at 75% and red at 90% of CPU load (1-minute load per
 // core) or memory use, with the busier one's percentage shown only then.
 // Click opens btop in a floating terminal (Hyprland rule on app-id "btop", i3ctl

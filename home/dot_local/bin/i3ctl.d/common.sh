@@ -38,14 +38,10 @@ Commands:
   lock
   brightness
   audio
-  bluetooth
-  network
   system
   herdr
-  fingerprint
   workspace
   display
-  power
   keys
   cleanup
   doctor

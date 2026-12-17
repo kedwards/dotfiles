@@ -133,15 +133,10 @@ doctor_cmd() {
 
 	# --------------------------------------------------
 	section "Status bar"
-	if have i3blocks; then
-		ok "i3blocks installed"
+	if have quickshell; then
+		ok "quickshell installed (bar, panels, launcher)"
 	else
-		warn "i3blocks missing"
-	fi
-	if have polybar; then
-		ok "polybar installed"
-	else
-		warn "polybar missing"
+		err "quickshell missing (no bar)"
 	fi
 
 	# --------------------------------------------------
@@ -196,7 +191,7 @@ doctor_cmd() {
 	if have powerprofilesctl; then
 		ok "powerprofilesctl available"
 	else
-		warn "powerprofilesctl missing (power profiles disabled)"
+		warn "powerprofilesctl missing (power profile panel empty)"
 	fi
 
 	# --------------------------------------------------

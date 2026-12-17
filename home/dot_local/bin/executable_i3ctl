@@ -22,14 +22,6 @@ audio)
 	source "$BASE_DIR/audio.sh"
 	audio_cmd "$@"
 	;;
-bluetooth)
-	source "$BASE_DIR/bluetooth.sh"
-	bluetooth_cmd "$@"
-	;;
-network)
-	source "$BASE_DIR/network.sh"
-	network_cmd "$@"
-	;;
 system)
 	source "$BASE_DIR/system.sh"
 	system_cmd "$@"
@@ -38,10 +30,6 @@ herdr)
 	source "$BASE_DIR/herdr.sh"
 	herdr_cmd "$@"
 	;;
-fingerprint)
-	source "$BASE_DIR/fingerprint.sh"
-	fingerprint_cmd "$@"
-	;;
 workspace)
 	source "$BASE_DIR/workspace.sh"
 	workspace_cmd "$@"
@@ -49,10 +37,6 @@ workspace)
 display)
 	source "$BASE_DIR/display.sh"
 	display_cmd "$@"
-	;;
-power)
-	source "$BASE_DIR/power.sh"
-	power_cmd "$@"
 	;;
 keys)
 	source "$BASE_DIR/keys.sh"

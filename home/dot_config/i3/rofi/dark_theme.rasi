@@ -1,6 +1,6 @@
 /*******************************************************
- * i3 rofi theme: Tokyo Night, matching polybar
- * (~/.config/polybar/config.ini). Every menu is a centred
+ * i3 rofi theme: Tokyo Night, matching the Quickshell bar
+ * (~/.config/quickshell/Theme.qml). Every menu is a centred
  * command palette with a search field; menus importing this
  * set only their width and line count.
  *******************************************************/
