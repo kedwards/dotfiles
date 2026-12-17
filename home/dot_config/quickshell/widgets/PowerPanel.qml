@@ -17,15 +17,17 @@ PanelButton {
   property string uptime: ""
 
   readonly property var actions: [
-    { icon: "󰌾", label: "Lock", run: ["hyprlock"] },
-    { icon: "󰍹", label: "Screensaver", run: ["quickshell", "ipc", "call", "screensaver", "start"] },
+    // i3 locks with i3ctl and has no Quickshell screensaver.
+    { icon: "󰌾", label: "Lock", run: Wm.isHyprland ? ["hyprlock"] : ["i3ctl", "lock"] },
+    ...(Wm.isHyprland ? [{ icon: "󰍹", label: "Screensaver", run: ["quickshell", "ipc", "call", "screensaver", "start"] }] : []),
     // Ends the session; greetd then shows the login screen again (a console login returns to its prompt).
     { icon: "󰍃", label: "Logout", run: ["sh", "-c", "loginctl terminate-session \"$XDG_SESSION_ID\""] },
     { icon: "󰜉", label: "Reboot", run: ["systemctl", "reboot"] },
     { icon: "󰐥", label: "Shutdown", run: ["systemctl", "poweroff"] },
     { icon: "󰒲", label: "Suspend", run: ["systemctl", "suspend"] },
     ...(canHibernate ? [{ icon: "󰜗", label: "Hibernate", run: ["systemctl", "hibernate"] }] : []),
-    // fastfetch in a floating terminal (Hyprland rule on app-id "about"); any key closes it.
+    // fastfetch in a floating terminal (Hyprland rule on app-id "about", i3 rule on
+    // class "about"); any key closes it.
     { icon: "󰋽", label: "About", separated: true, run: ["alacritty", "--class", "about", "-o", "window.dimensions.columns=100", "-o", "window.dimensions.lines=26", "-e", "bash", "-c", "fastfetch; read -rsn1"] },
   ]
 

@@ -30,12 +30,13 @@ PanelWindow {
     id: left
     anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
     spacing: 8 // same gap as between workspace numbers
-    // Left click: app launcher. Right click: searchable keybinding list (as i3's).
+    // Left click: app launcher. Right click: searchable keybinding list.
     PanelButton {
       icon: "󰀻"
-      onClicked: mouse => Quickshell.execDetached(mouse.button === Qt.RightButton
-        ? [Quickshell.env("HOME") + "/.local/bin/hypr-keybinds"]
-        : ["quickshell", "ipc", "call", "launcher", "toggle"])
+      onClicked: mouse => Quickshell.execDetached(mouse.button !== Qt.RightButton
+        ? ["quickshell", "ipc", "call", "launcher", "toggle"]
+        : Wm.isHyprland ? [Quickshell.env("HOME") + "/.local/bin/hypr-keybinds"]
+        : ["i3ctl", "keys"])
     }
     Workspaces { bar: bar }
     Mode {}

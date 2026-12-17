@@ -6,7 +6,8 @@
 // Like the i3 polybar module: one gauge icon instead of CPU and memory numbers.
 // Coloured like the other icons normally, yellow at 75% and red at 90% of CPU load (1-minute load per
 // core) or memory use, with the busier one's percentage shown only then.
-// Click opens btop in a floating terminal (Hyprland rule on app-id "btop");
+// Click opens btop in a floating terminal (Hyprland rule on app-id "btop", i3ctl
+// system monitor under i3);
 // clicking again closes it.
 import Quickshell
 import Quickshell.Io
@@ -24,7 +25,9 @@ PanelButton {
   icon: "󰊚" + (pct >= 75 ? ` ${cpuBusier ? "CPU" : "MEM"} ${pct}%` : "")
   color: pct >= 90 ? Theme.urgent : pct >= 75 ? Theme.warn : hovered ? Theme.accent : Theme.fg
 
-  onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/hypr-popup", "btop", "System Monitor", "btop"])
+  onClicked: Quickshell.execDetached(Wm.isHyprland
+    ? [Quickshell.env("HOME") + "/.local/bin/hypr-popup", "btop", "System Monitor", "btop"]
+    : ["i3ctl", "system", "monitor"])
 
   // blockLoading: text() waits for reload() to finish instead of returning stale/empty text.
   FileView { id: loadavg; path: "/proc/loadavg"; blockLoading: true }

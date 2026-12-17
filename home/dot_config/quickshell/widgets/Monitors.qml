@@ -4,6 +4,7 @@
 // Hyprland.monitors is live, but refresh rate lives only in lastIpcObject
 // (raw `hyprctl monitors -j`), filled in by refreshMonitors() — so we refresh
 // each time the popup opens.
+import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
@@ -12,15 +13,21 @@ import ".."
 PanelButton {
   id: root
   required property var bar
-  function toggle() { popup.visible = !popup.visible } // keybinds, via Bar.togglePanel
+  // Keybinds, via Bar.togglePanel. Under i3 the button opens the i3ctl display
+  // layout menu (rofi) instead: this panel reads and sets Hyprland monitors only.
+  function toggle() {
+    if (!Wm.isHyprland) {
+      Quickshell.execDetached(["i3ctl", "display", "menu"])
+      return
+    }
+    if (!popup.visible) Hyprland.refreshMonitors()
+    popup.visible = !popup.visible
+  }
 
   readonly property var scales: [1, 1.25, 1.5, 2]
 
   icon: "󰍹"
-  onClicked: {
-    if (!popup.visible) Hyprland.refreshMonitors()
-    popup.visible = !popup.visible
-  }
+  onClicked: toggle()
 
   // dispatch only takes hl.dsp.* actions; config calls like hl.monitor go
   // through `hyprctl eval`. Passing only output + scale keeps mode and position.
@@ -43,7 +50,7 @@ PanelButton {
     button: root
 
     Repeater {
-      model: Hyprland.monitors.values
+      model: Wm.isHyprland ? Hyprland.monitors.values : []
 
       Column {
         id: mon
