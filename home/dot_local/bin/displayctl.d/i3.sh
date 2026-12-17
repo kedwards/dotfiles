@@ -147,7 +147,9 @@ be_apply_state() {
 	((${#args[@]})) || die "apply: none of the state's monitors is connected"
 	xrandr "${args[@]}"
 	local hook="${XDG_CONFIG_HOME:-$HOME/.config}/autorandr/postswitch"
-	[[ -x $hook ]] && AUTORANDR_CURRENT_PROFILE="$(cat "$RUN/current" 2>/dev/null || true)" "$hook" >/dev/null 2>&1
+	# No profile name: the hook then only redraws the wallpaper, with no
+	# "Display: NAME" notification on every change made from the panel.
+	[[ -x $hook ]] && AUTORANDR_CURRENT_PROFILE='' "$hook" >/dev/null 2>&1
 	return 0
 }
 

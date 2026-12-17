@@ -25,6 +25,7 @@ Scope {
   property bool pinned: false
 
   readonly property int pad: 14
+  property int contentWidth: 380 // the display panel is wider
   readonly property int gap: 4
   readonly property int implicitWidth: list.width + pad * 2
   readonly property int implicitHeight: list.implicitHeight + pad * 2
@@ -34,6 +35,10 @@ Scope {
       ? Math.max(gap, Math.min(bar.width - implicitWidth - gap,
           button.mapToItem(null, button.width / 2, 0).x - implicitWidth / 2))
       : 0
+
+  // Top-left of the panel in root (whole desktop) coordinates; it sits a gap
+  // below the bar on the bar's screen under both window managers.
+  readonly property point origin: Qt.point(bar.screen.x + left, bar.screen.y + bar.height + gap)
 
   onVisibleChanged: {
     if (!visible) return
@@ -60,7 +65,7 @@ Scope {
       id: list
       x: popup.pad
       y: popup.pad
-      width: 380
+      width: popup.contentWidth
       spacing: 12
     }
   }
