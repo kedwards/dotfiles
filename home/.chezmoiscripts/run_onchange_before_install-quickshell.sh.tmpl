@@ -1,0 +1,79 @@
+{{ if and .has_i3 .is_ubuntu (not .hyprland_supported) -}}
+#!/bin/bash
+# Quickshell (the i3 bar, panels and launcher) built from source: Ubuntu 26.04
+# has no quickshell package (Debian and Ubuntu 26.10+ install it with apt).
+# run_onchange: bumping QS_TAG rebuilds; otherwise the version check skips it.
+# A failed build stops the apply on purpose: there is no polybar fallback.
+set -euo pipefail
+
+QS_TAG=v0.3.2
+QS_REPOS=(
+	https://git.outfoxxed.me/quickshell/quickshell
+	https://github.com/quickshell-mirror/quickshell
+)
+
+if command -v quickshell >/dev/null 2>&1 &&
+	grep -qF "${QS_TAG#v}" <<<"$(quickshell --version 2>/dev/null)"; then
+	exit 0
+fi
+
+sudo apt-get update
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+	build-essential \
+	cmake \
+	git \
+	libcli11-dev \
+	libdrm-dev \
+	libegl-dev \
+	libgbm-dev \
+	libglib2.0-dev \
+	libjemalloc-dev \
+	libpam0g-dev \
+	libpipewire-0.3-dev \
+	libpolkit-agent-1-dev \
+	libpolkit-gobject-1-dev \
+	libvulkan-dev \
+	libwayland-dev \
+	libxcb1-dev \
+	ninja-build \
+	pkg-config \
+	qml6-module-qtquick-controls \
+	qml6-module-qtquick-layouts \
+	qt6-base-dev \
+	qt6-base-private-dev \
+	qt6-declarative-dev \
+	qt6-declarative-private-dev \
+	qt6-shadertools-dev \
+	qt6-svg-dev \
+	qt6-wayland-dev \
+	spirv-tools \
+	wayland-protocols
+
+src="${XDG_CACHE_HOME:-$HOME/.cache}/quickshell-src"
+rm -rf "$src"
+cloned=false
+for repo in "${QS_REPOS[@]}"; do
+	if git clone --depth 1 --branch "$QS_TAG" "$repo" "$src"; then
+		cloned=true
+		break
+	fi
+	rm -rf "$src"
+done
+$cloned || {
+	echo "quickshell: could not clone $QS_TAG" >&2
+	exit 1
+}
+
+# No crash handler: it needs cpptrace, which Ubuntu doesn't package.
+# QML modules go into Qt's own qml dir, where QtQuick finds them without
+# QML_IMPORT_PATH (with no INSTALL_QMLDIR, cmake installs none at all).
+cmake -S "$src" -B "$src/build" -G Ninja \
+	-DCMAKE_BUILD_TYPE=RelWithDebInfo \
+	-DCMAKE_INSTALL_PREFIX=/usr/local \
+	-DINSTALL_QMLDIR="$(qtpaths6 --query QT_INSTALL_QML)" \
+	-DDISTRIBUTOR="chezmoi (source build)" \
+	-DCRASH_HANDLER=OFF
+cmake --build "$src/build"
+sudo cmake --install "$src/build"
+rm -rf "$src"
+{{ end -}}

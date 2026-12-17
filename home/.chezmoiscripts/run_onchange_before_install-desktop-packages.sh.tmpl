@@ -53,6 +53,15 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	xss-lock \
 	zenity
 
+{{ if .hyprland_supported -}}
+# Quickshell: the bar, panels and launcher. Ubuntu 26.04 has no package; there
+# run_onchange_before_install-quickshell builds it from source.
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
+	qml6-module-qtquick-controls \
+	qml6-module-qtquick-layouts \
+	quickshell
+{{ end -}}
+
 # brightnessctl 0.5 writes /sys/class/backlight directly, which only the
 # video group may do (brightness keys, polybar scroll). Takes effect at next login.
 id -nG "$USER" | grep -qw video || sudo usermod -aG video "$USER"

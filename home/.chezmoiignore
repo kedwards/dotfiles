@@ -9,6 +9,8 @@
 {{ end }}
 
 {{ if not (or .has_i3 .has_hyprland) }}
+.config/quickshell
+.config/quickshell/**
 .config/wiremix
 .config/wiremix/**
 {{ end }}
@@ -37,8 +39,6 @@
 {{ if not .has_hyprland }}
 .config/hypr
 .config/hypr/**
-.config/quickshell
-.config/quickshell/**
 .config/rofi
 .config/rofi/**
 .local/bin/hypr-keybinds
