@@ -1,3 +1,6 @@
+//@ pragma IconTheme Adwaita
+// (Adwaita, as GTK: without it Qt has no icon theme under i3 and tray icons
+// such as update-notifier's *-symbolic ones show as missing.)
 // Entry point. One long-running process: everything (bar, popups, later
 // notifications/OSD) lives under this ShellRoot
 // Reload: Quickshell watches these files and hot-reloads on save.

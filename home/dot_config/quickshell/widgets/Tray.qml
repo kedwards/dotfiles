@@ -11,6 +11,16 @@ Row {
   required property var bar
   spacing: 8
 
+  // Themed icons the theme lacks (e.g. update-notifier's
+  // system-software-update-symbolic, not in Adwaita) would draw as a missing
+  // texture: try the non-symbolic name, then a generic icon.
+  function iconFor(src) {
+    const m = /^image:\/\/icon\/([^?]+)/.exec(src)
+    if (!m || Quickshell.iconPath(m[1], true)) return src
+    return Quickshell.iconPath(m[1].replace(/-symbolic$/, ""), true)
+        || Quickshell.iconPath("application-x-executable")
+  }
+
   Repeater {
     model: SystemTray.items
 
@@ -18,7 +28,7 @@ Row {
       required property SystemTrayItem modelData
       anchors.verticalCenter: parent.verticalCenter
       implicitSize: 16
-      source: modelData.icon
+      source: root.iconFor(modelData.icon)
 
       MouseArea {
         anchors.fill: parent
