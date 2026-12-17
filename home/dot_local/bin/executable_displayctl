@@ -16,7 +16,8 @@
 #   displayctl dotfiles-add NAME      add NAME to chezmoi (commits and pushes)
 set -Eeuo pipefail
 
-BASE="$(dirname "$(readlink -f "$0")")/displayctl.d"
+SELF="$(readlink -f "$0")"
+BASE="$(dirname "$SELF")/displayctl.d"
 RUN="${XDG_RUNTIME_DIR:-/tmp}/displayctl"
 mkdir -p "$RUN"
 

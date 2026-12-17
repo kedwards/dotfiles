@@ -116,3 +116,31 @@ be_layout_names() {
 be_layout_ids() { :; }
 be_layout_auto() { [[ ! -x "$AUTORANDR_DIR/$1/block" ]]; }
 be_layout_files() { echo "$AUTORANDR_DIR/$1"; }
+
+# Apply the state in $1 with one xrandr call. Monitors are found by id, so a
+# state saved on another port still applies; connected monitors the state
+# doesn't mention are left as they are. Mirroring needs nothing special here:
+# the panel puts mirrored monitors at the same position with the same mode.
+be_apply_state() {
+	local file="$1" live out enabled primary x y w h r deg
+	local -a args=()
+	local -A rot=([0]=normal [90]=left [180]=inverted [270]=right)
+	live="$(be_list)"
+	while IFS=$'\t' read -r out enabled primary x y w h r deg; do
+		[[ -n $out ]] || continue
+		if [[ $enabled == true ]]; then
+			args+=(--output "$out" --mode "${w}x$h" --rate "$r" --pos "${x}x$y" --rotate "${rot[$deg]:-normal}")
+			[[ $primary == true ]] && args+=(--primary)
+		else
+			args+=(--output "$out" --off)
+		fi
+	done < <(jq -r --argjson live "$live" '
+		.monitors[] as $m
+		| ($live.monitors[] | select(.id == $m.id) | .output) as $out
+		| [$out, $m.enabled, $m.primary, $m.x, $m.y, $m.mode.width, $m.mode.height, $m.mode.refresh, $m.rotation] | @tsv' "$file")
+	((${#args[@]})) || die "apply: none of the state's monitors is connected"
+	xrandr "${args[@]}"
+	local hook="${XDG_CONFIG_HOME:-$HOME/.config}/autorandr/postswitch"
+	[[ -x $hook ]] && AUTORANDR_CURRENT_PROFILE="$(cat "$RUN/current" 2>/dev/null || true)" "$hook" >/dev/null 2>&1
+	return 0
+}

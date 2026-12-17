@@ -60,3 +60,63 @@ cmd_layouts() {
 		jq -n --arg n "$name" --argjson m "$matches" --argjson a "$auto" '{name: $n, matches: $m, auto: $a}'
 	done < <(be_layout_names) | jq -s .
 }
+
+# The revert timer: a transient systemd user timer, so the screen goes back
+# even if whatever called apply (the panel) dies. Its unit name is kept in
+# $RUN/timer; previous.json is the state before the first unconfirmed apply.
+stop_timer() {
+	local unit
+	unit="$(cat "$RUN/timer" 2>/dev/null || true)"
+	[[ -n $unit ]] && systemctl --user stop "$unit.timer" >/dev/null 2>&1
+	rm -f "$RUN/timer"
+	return 0
+}
+
+start_timer() {
+	local unit="displayctl-revert-$$-$RANDOM" var
+	local -a env=()
+	for var in DISPLAY XAUTHORITY WAYLAND_DISPLAY HYPRLAND_INSTANCE_SIGNATURE XDG_RUNTIME_DIR XDG_CONFIG_HOME; do
+		[[ -n ${!var:-} ]] && env+=(--setenv="$var=${!var}")
+	done
+	systemd-run --user --quiet --collect --unit="$unit" --on-active="${REVERT_SECONDS:-15}" \
+		--timer-property=AccuracySec=100ms \
+		"${env[@]}" /bin/bash "$SELF" revert
+	echo "$unit" >"$RUN/timer"
+}
+
+cmd_apply() {
+	local state
+	state="$(mktemp)"
+	jq . >"$state" 2>/dev/null || {
+		rm -f "$state"
+		die "apply: stdin is not a state JSON"
+	}
+	if ! jq -e '[.monitors[] | select(.enabled)] | length > 0' "$state" >/dev/null; then
+		rm -f "$state"
+		echo "displayctl: apply: no enabled monitor" >&2
+		exit 2
+	fi
+	# Keep the state from before the first change: a second change inside the
+	# countdown still reverts to it.
+	[[ -e $RUN/previous.json ]] || cmd_list >"$RUN/previous.json"
+	stop_timer
+	be_apply_state "$state" || {
+		rm -f "$state"
+		die "apply failed"
+	}
+	rm -f "$state"
+	start_timer
+}
+
+cmd_keep() {
+	stop_timer
+	rm -f "$RUN/previous.json"
+}
+
+cmd_revert() {
+	[[ -e $RUN/previous.json ]] || return 0
+	stop_timer
+	be_apply_state "$RUN/previous.json"
+	jq -r '.layout // empty' "$RUN/previous.json" >"$RUN/current"
+	rm -f "$RUN/previous.json"
+}
