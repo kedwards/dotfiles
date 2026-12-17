@@ -5,7 +5,10 @@
 #   hypr-popup <class> <title> <command...>
 set -eu
 
-[ $# -ge 3 ] || { echo "Usage: hypr-popup <class> <title> <command...>" >&2; exit 2; }
+if [ $# -lt 3 ]; then
+	echo "Usage: hypr-popup <class> <title> <command...>" >&2
+	exit 2
+fi
 class="$1" title="$2"
 shift 2
 

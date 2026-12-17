@@ -33,7 +33,7 @@ if command -v op &>/dev/null; then
 		op whoami &>/dev/null || eval "$(op signin)" || return
 		items="$(op item list --categories "SSH Key" --format json)" || return
 		while IFS=$'\t' read -r id vault title; do
-			match=$((!$#))
+			match=$((! $#))
 			for want in "$@"; do
 				[[ "$title" == "$want" ]] && match=1
 			done
@@ -43,7 +43,10 @@ if command -v op &>/dev/null; then
 				((loaded++))
 			fi
 		done < <(jq -r '.[] | [.id, .vault.id, .title] | @tsv' <<<"$items")
-		((loaded)) || { echo "No SSH keys loaded" >&2; return 1; }
+		if ((! loaded)); then
+			echo "No SSH keys loaded" >&2
+			return 1
+		fi
 	}
 fi
 
@@ -95,9 +98,9 @@ fi
 # Nerd Font helpers: inf, rnf, lnf
 [ -r "$HOME/.local/bin/fonts" ] && source "$HOME/.local/bin/fonts"
 
-if command -v eza &> /dev/null; then
-  alias ls='eza -lh --group-directories-first --icons=auto'
-  alias lsa='ls -a'
-  alias lt='eza --tree --level=2 --long --icons --git'
-  alias lta='lt -a'
+if command -v eza &>/dev/null; then
+	alias ls='eza -lh --group-directories-first --icons=auto'
+	alias lsa='ls -a'
+	alias lt='eza --tree --level=2 --long --icons --git'
+	alias lta='lt -a'
 fi

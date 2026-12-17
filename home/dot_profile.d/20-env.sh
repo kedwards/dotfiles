@@ -7,8 +7,12 @@ command -v mise >/dev/null && eval "$(mise activate bash)"
 # Without the app, use the session agent (gcr) and stop `op` from waiting on the
 # app; load keys with `opssh` (90-aliases.sh). The 1Password path is replaced even
 # when inherited, since a session started while the app ran passes it to every shell.
-if [ -S "$HOME/.1password/agent.sock" ] &&
-	{ SSH_AUTH_SOCK="$HOME/.1password/agent.sock" ssh-add -l >/dev/null 2>&1; [ $? -ne 2 ]; }; then
+op_agent_rc=2
+if [ -S "$HOME/.1password/agent.sock" ]; then
+	SSH_AUTH_SOCK="$HOME/.1password/agent.sock" ssh-add -l >/dev/null 2>&1
+	op_agent_rc=$?
+fi
+if [ "$op_agent_rc" -ne 2 ]; then
 	export SSH_AUTH_SOCK="$HOME/.1password/agent.sock"
 else
 	export OP_BIOMETRIC_UNLOCK_ENABLED=false
@@ -18,3 +22,4 @@ else
 		unset gcr_sock
 	fi
 fi
+unset op_agent_rc

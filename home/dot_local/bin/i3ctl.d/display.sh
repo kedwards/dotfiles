@@ -25,10 +25,10 @@ DISPLAY_HOOK="$DISPLAY_PROFILES/postswitch"
 DISPLAY_PANEL_MODE="1920x1200"
 
 # Filled by _display_scan
-declare -a DISPLAY_ALL=()       # every output xrandr knows about
-declare -a DISPLAY_CONNECTED=() # connected outputs, in xrandr order
+declare -a DISPLAY_ALL=()            # every output xrandr knows about
+declare -a DISPLAY_CONNECTED=()      # connected outputs, in xrandr order
 declare -A DISPLAY_W=() DISPLAY_H=() # output -> mode size to use
-DISPLAY_PANEL=""                # laptop panel (eDP-*)
+DISPLAY_PANEL=""                     # laptop panel (eDP-*)
 
 _display_scan() {
 	local line out="" state="" size
