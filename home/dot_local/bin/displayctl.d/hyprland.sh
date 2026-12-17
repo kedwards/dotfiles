@@ -29,28 +29,62 @@ be_list() {
 			scale}]}'
 }
 
-# Lua `hl.monitor` rules for a state, one per line. Monitors are addressed by
-# description ("desc:…"), or by port when the id fell back to it. Mirroring:
-# every enabled monitor except the source copies it; the source is the
-# built-in display if on, else the first enabled monitor.
-hypr_rules() {
+# A state as Lua monitor rules, one "<id>\t{ output = …, … }" line per monitor.
+# Monitors are addressed by description ("desc:…"), or by port when the id fell
+# back to it. Mirroring: every enabled monitor except the source copies it; the
+# source is the built-in display if on, else the first enabled monitor.
+hypr_rule_tables() {
 	jq -r '
 		def target: if (.id | test("(^| )@[^ ]+$")) or .id == "" then .output else "desc:\(.id)" end;
 		([.monitors[] | select(.enabled)] as $on
 			| ([$on[] | select(.output | startswith("eDP"))][0] // $on[0]).output) as $src
 		| .mirror as $mirror
 		| .monitors[]
-		| if .enabled | not then "hl.monitor({ output = \"\(target)\", disabled = true })"
-		  else "hl.monitor({ output = \"\(target)\", mode = \"\(.mode.width)x\(.mode.height)@\(.mode.refresh)\", position = \"\(.x)x\(.y)\", scale = \(.scale), transform = \(.rotation / 90 | floor)"
-			+ (if $mirror and .output != $src then ", mirror = \"\($src)\"" else "" end) + " })"
-		  end' "$1"
+		| [.id, (if .enabled | not then "{ output = \(target | tojson), disabled = true }"
+			else "{ output = \(target | tojson), mode = \("\(.mode.width)x\(.mode.height)@\(.mode.refresh)" | tojson), position = \("\(.x)x\(.y)" | tojson), scale = \(.scale), transform = \(.rotation / 90 | floor)"
+				+ (if $mirror and .output != $src then ", mirror = \($src | tojson)" else "" end) + " }" end)]
+		| @tsv' "$1"
 }
 
 be_apply_state() {
 	local lua
-	lua="$(hypr_rules "$1")"
+	lua="$(hypr_rule_tables "$1" | cut -f2 | sed 's/^/hl.monitor(/; s/$/)/')"
 	[[ -n $lua ]] || die "apply: empty state"
 	[[ "$(hyprctl eval "$lua")" == ok ]] || die "apply: hyprctl eval failed"
+}
+
+# Layout file: a Lua table hyprland.lua (restore-layouts.lua) reads with dofile.
+be_save() {
+	local f="$HYPR_LAYOUTS/$1.lua" state auto=true id rule
+	be_layout_auto "$1" || auto=false
+	state="$(mktemp)"
+	be_list >"$state"
+	mkdir -p "$HYPR_LAYOUTS"
+	{
+		echo "-- Saved by displayctl: monitor layout \"$1\". auto = false: load by hand only."
+		echo "return {"
+		echo "	auto = $auto,"
+		echo "	monitors = {"
+		while IFS=$'\t' read -r id rule; do
+			echo "		{ id = $(jq -n --arg i "$id" '$i'), rule = $rule },"
+		done < <(hypr_rule_tables "$state")
+		echo "	},"
+		echo "}"
+	} >"$f"
+	rm -f "$state"
+}
+
+be_load() {
+	[[ "$(hyprctl eval "local l = dofile($(jq -n --arg f "$HYPR_LAYOUTS/$1.lua" '$f')); for _, m in ipairs(l.monitors) do hl.monitor(m.rule) end")" == ok ]] ||
+		die "load: hyprctl eval failed"
+}
+
+be_layout_ids() {
+	sed -n 's/^\t\t{ id = \(".*"\), rule = .*/\1/p' "$HYPR_LAYOUTS/$1.lua" | jq -r .
+}
+
+be_layout_auto() {
+	[[ ! -f "$HYPR_LAYOUTS/$1.lua" ]] || ! grep -qP '^\tauto = false,' "$HYPR_LAYOUTS/$1.lua"
 }
 
 be_layout_names() {

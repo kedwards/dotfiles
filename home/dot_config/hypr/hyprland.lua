@@ -22,6 +22,10 @@ end
 -- Proxmox VM display: 1920x1080@60 at 1x scale.
 hl.monitor({ output = "Virtual-1", mode = "1920x1080@60", position = "0x0", scale = 1 })
 
+-- Saved monitor layouts (display panel / displayctl), restored on start and
+-- whenever monitors change.
+dofile(os.getenv("HOME") .. "/.config/hypr/restore-layouts.lua")
+
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
