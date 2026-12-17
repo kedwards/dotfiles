@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# displayctl: read and change the monitor layout, the same way under i3
+# (xrandr + autorandr profiles) and Hyprland (hyprctl + ~/.config/hypr/layouts).
+# The Quickshell display panel drives it; it also works from a terminal.
+#
+#   displayctl list               current state as JSON
+#   displayctl apply              apply a state (JSON on stdin); reverts in 15s
+#                                 unless `displayctl keep` runs first
+#   displayctl keep               keep the applied state (cancel the revert)
+#   displayctl revert             go back to the state before the first apply
+#   displayctl save [NAME]        save the current state as layout NAME
+#                                 (default: the current layout)
+#   displayctl load NAME          apply saved layout NAME
+#   displayctl layouts            saved layouts: [{name, matches, auto}]
+#   displayctl dotfiles-status NAME   {managed, differs}: is NAME in chezmoi?
+#   displayctl dotfiles-add NAME      add NAME to chezmoi (commits and pushes)
+set -Eeuo pipefail
+
+BASE="$(dirname "$(readlink -f "$0")")/displayctl.d"
+RUN="${XDG_RUNTIME_DIR:-/tmp}/displayctl"
+mkdir -p "$RUN"
+
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then WM=hyprland; else WM=i3; fi
+
+# shellcheck source=/dev/null
+source "$BASE/common.sh"
+# shellcheck source=/dev/null
+source "$BASE/$WM.sh"
+
+cmd="${1:-}"
+shift || true
+case "$cmd" in
+list) cmd_list ;;
+apply) cmd_apply ;;
+keep) cmd_keep ;;
+revert) cmd_revert ;;
+save) cmd_save "${1:-}" ;;
+load) cmd_load "${1:?Usage: displayctl load NAME}" ;;
+layouts) cmd_layouts ;;
+dotfiles-status) cmd_dotfiles_status "${1:?Usage: displayctl dotfiles-status NAME}" ;;
+dotfiles-add) cmd_dotfiles_add "${1:?Usage: displayctl dotfiles-add NAME}" ;;
+*) die "Usage: displayctl {list|apply|keep|revert|save [NAME]|load NAME|layouts|dotfiles-status NAME|dotfiles-add NAME}" ;;
+esac
