@@ -14,18 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - uses: ludeeus/action-shellcheck@master
+      # Tool versions are pinned in mise.toml
+      - uses: jdx/mise-action@v5.6.2
 
-      - name: Install shfmt
-        run: |
-          version="$(gh release view --repo mvdan/sh --json tagName --jq .tagName)"
-          curl -fsSL "https://github.com/mvdan/sh/releases/download/${version}/shfmt_${version}_linux_amd64" -o /usr/local/bin/shfmt
-          chmod +x /usr/local/bin/shfmt
-        env:
-          GH_TOKEN: ${{ github.token }}
-
-      - name: shfmt
-        run: shfmt -d .
+      - name: shellcheck and shfmt
+        run: mise run lint:shell
 
   chezmoi:
     name: Chezmoi (desktop=${{ matrix.desktop }})
@@ -56,24 +49,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install stylua
-        uses: JohnnyMorganz/stylua-action@v5
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          version: latest
-          args: --check .
-      - name: Install selene
-        run: |
-          version="$(gh release view --repo Kampfkarren/selene --json tagName --jq .tagName)"
-          curl -fsSL "https://github.com/Kampfkarren/selene/releases/download/${version}/selene-${version}-linux.zip" -o /tmp/selene.zip
-          unzip -q /tmp/selene.zip -d /tmp/selene
-          sudo install -m 755 /tmp/selene/selene /usr/local/bin/selene
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - uses: jdx/mise-action@v5.6.2
 
-      - name: selene
-        working-directory: home/dot_config/nvim
-        run: selene .
+      - name: stylua and selene
+        run: mise run lint:lua
 
   toml:
     name: TOML
@@ -81,13 +60,10 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install taplo
-        run: |
-          curl -fsSL https://github.com/tamasfe/taplo/releases/latest/download/taplo-linux-x86_64.gz | gunzip > /usr/local/bin/taplo
-          chmod +x /usr/local/bin/taplo
+      - uses: jdx/mise-action@v5.6.2
 
       - name: taplo fmt check
-        run: taplo fmt --check
+        run: mise run lint:toml
 
   docker:
     name: Docker Build

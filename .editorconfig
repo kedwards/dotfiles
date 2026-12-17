@@ -11,3 +11,6 @@ charset = utf-8
 # Shell scripts keep tabs (shfmt reads this; CI runs shfmt -d .)
 [{*.sh,executable_*}]
 indent_style = tab
+
+[{.githooks/**,scripts/**}]
+indent_style = tab

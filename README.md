@@ -22,6 +22,17 @@ docker build -t chezmoi . --build-arg USERNAME="$(whoami)"
 docker run -it -v "$(pwd):/home/$(whoami)/.local/share/chezmoi" chezmoi /bin/bash --login
 ```
 
+### Linting
+
+CI's shell, Lua and TOML checks run from `mise.toml`, which pins the tool versions.
+
+```bash
+mise trust && mise install
+mise run lint                          # same checks as CI
+mise run fmt                           # fix formatting in place
+git config core.hooksPath .githooks    # lint before each commit
+```
+
 ## First Run
 
 To install chezmoi and these dotfiles in a single command run the following:

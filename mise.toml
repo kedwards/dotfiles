@@ -1,0 +1,35 @@
+# Repo tooling only. .chezmoiroot is `home`, so this file is never deployed.
+# CI installs these exact versions with jdx/mise-action; bump them here.
+
+[tools]
+shellcheck = "0.12.0"
+shfmt = "3.15.0"
+stylua = "2.7.0"
+taplo = "0.10.0"
+"aqua:Kampfkarren/selene" = "0.33.0"
+
+[tasks."lint:shell"]
+description = "shellcheck and shfmt"
+run = ["scripts/shellcheck-files | xargs -0 -r shellcheck", "shfmt -d ."]
+
+[tasks."lint:lua"]
+description = "stylua and selene"
+depends = ["lint:selene"]
+run = "stylua --check ."
+
+[tasks."lint:selene"]
+hide = true
+dir = "home/dot_config/nvim"
+run = "selene ."
+
+[tasks."lint:toml"]
+description = "taplo format check"
+run = "taplo fmt --check"
+
+[tasks.lint]
+description = "Run every CI lint"
+depends = ["lint:shell", "lint:lua", "lint:toml"]
+
+[tasks.fmt]
+description = "Format shell, Lua and TOML in place"
+run = ["shfmt -w .", "stylua .", "taplo fmt"]
