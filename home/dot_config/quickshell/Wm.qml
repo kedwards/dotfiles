@@ -49,7 +49,9 @@ Singleton {
 
   function goToWorkspace(key: string): void {
     if (isHyprland) Hyprland.dispatch(`hl.dsp.focus({ workspace = "${key}" })`)
-    else I3.dispatch(`workspace "${key}"`)
+    // i3-msg, not I3.dispatch: Quickshell's i3 socket never reconnects after
+    // an i3 restart. An argument array needs no quoting of the name.
+    else Quickshell.execDetached(["i3-msg", "workspace", key])
   }
 
   Connections {
@@ -59,19 +61,33 @@ Singleton {
     }
   }
 
+  // i3: the listener's socket dies when i3 restarts in place ($mod+Shift+r) and
+  // Quickshell does not reconnect it. On i3's shutdown event the listener is
+  // dropped, then recreated (a new socket) once i3 answers again.
+  property bool i3Connected: true
+  Timer {
+    id: i3Reconnect
+    interval: 1000
+    onTriggered: wm.i3Connected = true
+  }
+
   LazyLoader {
-    active: !wm.isHyprland
+    active: !wm.isHyprland && wm.i3Connected
     Item {
       I3IpcListener {
-        subscriptions: ["workspace", "output", "mode"]
+        subscriptions: ["workspace", "output", "mode", "shutdown"]
         onIpcEvent: event => {
-          if (event.type !== "mode") {
-            if (readWorkspaces.running) readWorkspaces.pending = true
-            else readWorkspaces.running = true
-            return
+          if (event.type === "shutdown") {
+            wm.i3Connected = false
+            i3Reconnect.restart()
+          } else if (event.type === "mode") {
+            const change = JSON.parse(event.data).change ?? "default"
+            wm.mode = change === "default" ? "" : change
+          } else if (readWorkspaces.running) {
+            readWorkspaces.pending = true
+          } else {
+            readWorkspaces.running = true
           }
-          const change = JSON.parse(event.data).change ?? "default"
-          wm.mode = change === "default" ? "" : change
         }
       }
       Process {
@@ -79,7 +95,20 @@ Singleton {
         running: true
         command: ["i3-msg", "-t", "get_workspaces"]
         stdout: StdioCollector {
-          onStreamFinished: wm.i3Workspaces = JSON.parse(text)
+          onStreamFinished: {
+            try {
+              wm.i3Workspaces = JSON.parse(text)
+            } catch (e) {
+              // i3 not answering yet (still restarting): keep the old list.
+            }
+          }
+        }
+        // i3-msg failing means i3 isn't back yet: retry the whole connection.
+        onExited: code => {
+          if (code !== 0) {
+            wm.i3Connected = false
+            i3Reconnect.restart()
+          }
         }
         // An event arriving mid-read must not be lost: read again.
         onRunningChanged: if (!running && pending) { pending = false; running = true }

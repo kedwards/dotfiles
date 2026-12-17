@@ -22,6 +22,7 @@ ShellRoot {
   IpcHandler {
     target: "wm"
     function state(): string { return Wm.stateJson() }
+    function goTo(key: string): void { Wm.goToWorkspace(key) }
   }
 
   // Variants makes one Bar per monitor and adds/removes bars as
