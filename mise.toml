@@ -10,7 +10,7 @@ taplo = "0.10.0"
 
 [tasks."lint:shell"]
 description = "shellcheck and shfmt"
-run = ["scripts/shellcheck-files | xargs -0 -r shellcheck", "shfmt -d ."]
+run = ["scripts/shellcheck", "shfmt -d ."]
 
 [tasks."lint:lua"]
 description = "stylua and selene"

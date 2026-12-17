@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Run shellcheck on the tracked files CI checked before: shell extensions
+# plus executable files with a shell shebang (ludeeus/action-shellcheck rules).
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+files=()
+while IFS= read -r -d '' f; do
+	files+=("$f")
+done < <(git ls-files -z -- '*.sh' '*.bash' '*.ksh' '*.zsh' '*.shlib')
+
+shebang='^#! */[^ ]*/(env *)?[abk]*sh'
+while IFS= read -r -d '' entry; do
+	mode=${entry%% *}
+	path=${entry#*$'\t'}
+	[ "$mode" = 100755 ] || continue
+	case ${path##*/} in *.*) continue ;; esac
+	IFS= read -r first <"$path" || true
+	[[ $first =~ $shebang ]] && files+=("$path")
+done < <(git ls-files -s -z)
+
+[ ${#files[@]} -gt 0 ] || exit 0
+exec shellcheck "$@" -- "${files[@]}"
