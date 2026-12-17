@@ -139,6 +139,24 @@ find what works on X11, in this order of preference:
    `for_window [class="^quickshell$"] floating enable, border none` rule,
    positioned under the button, closed on focus loss.
 
+**Spike outcome (2026-12-16, i3 4.25.1, Quickshell 0.3.2):**
+
+- Option 1 fails: an X11 `PanelWindow` is a dock window; i3 never gives it
+  keyboard focus, so typing goes to the previously focused app.
+- Option 2 works: a `FloatingWindow` is focused by i3 when mapped; typing
+  reaches a `TextInput` with no click, and a window `Shortcut` gets Esc.
+- Dismissal signal: the attached `Window.active` of any item inside the window
+  goes `false` when another window is focused (click elsewhere) and when the
+  workspace is switched. `QsWindow` has no `active` property of its own.
+- The window has no WM_CLASS; match it in i3 by title. Rule used:
+  `for_window [title="^qs-popup$"] floating enable, border none`; placement
+  with `i3-msg '[title="^qs-popup$"] move absolute position X Y'` (absolute
+  root coordinates: bar screen x + offset). Size comes from the window's
+  implicit size when the rule floats it at map time.
+- Decision for Task 4: under i3, `PanelPopup` and `Launcher` are
+  `FloatingWindow`s titled `qs-popup` / `qs-launcher`; `FocusGrab` emits
+  `cleared()` when `Window.active` turns false (unless pinned).
+
 `HyprlandFocusGrab` moves behind the adapter (`Wm.focusGrab` or a small
 `FocusGrab.qml` that is `HyprlandFocusGrab` under Hyprland and the chosen X11
 mechanism under i3), so the Hyprland path is unchanged.
