@@ -2,7 +2,7 @@
 #!/bin/bash
 # Quickshell (the i3 bar, panels and launcher) built from source: Ubuntu 26.04
 # has no quickshell package (Debian and Ubuntu 26.10+ install it with apt).
-# run_onchange: bumping QS_TAG rebuilds; otherwise the stamp check skips it.
+# Checked on every apply: a tag or Qt change rebuilds; an unchanged stamp skips it.
 # A failed build stops the apply on purpose: i3 has no other bar.
 # Before upgrading to Ubuntu 26.10 (which packages quickshell), remove this
 # build so it doesn't shadow the package:

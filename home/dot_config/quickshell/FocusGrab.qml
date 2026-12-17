@@ -25,7 +25,7 @@ Scope {
 
   // i3: only a loss of focus the popup had counts; it starts unfocused while it maps.
   property bool hadFocus: false
-  onActiveChanged: hadFocus = false
+  onActiveChanged: hadFocus = active && focused
   onFocusedChanged: {
     if (Wm.isHyprland || !active) return
     if (focused) hadFocus = true

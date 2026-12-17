@@ -50,8 +50,9 @@ Singleton {
   function goToWorkspace(key: string): void {
     if (isHyprland) Hyprland.dispatch(`hl.dsp.focus({ workspace = "${key}" })`)
     // i3-msg, not I3.dispatch: Quickshell's i3 socket never reconnects after
-    // an i3 restart. An argument array needs no quoting of the name.
-    else Quickshell.execDetached(["i3-msg", "workspace", key])
+    // an i3 restart. Quote for i3's command parser, not the shell.
+    else Quickshell.execDetached(["i3-msg",
+      'workspace "' + key.replace(/\\/g, "\\\\").replace(/"/g, '\\"') + '"'])
   }
 
   Connections {

@@ -12,6 +12,10 @@ sudo pacman -S --needed --noconfirm \
 	mise \
 	unzip
 
+{{ if or .has_i3 .has_hyprland -}}
+sudo pacman -S --needed --noconfirm quickshell
+{{ end -}}
+
 aur_install() {
 	pacman -Qi "$1" >/dev/null 2>&1 && return
 	local dir
