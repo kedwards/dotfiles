@@ -51,3 +51,6 @@
 {{ if or (eq .desktop "none") (not .is_debian) }}
 .gnupg/gpg-agent.conf
 {{ end }}
+
+# Lint config, not runtime config
+.config/nvim/selene.toml
