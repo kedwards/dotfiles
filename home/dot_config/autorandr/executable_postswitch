@@ -5,15 +5,9 @@
 name="${AUTORANDR_CURRENT_PROFILE:-}"
 [ -n "$name" ] && printf '%s\n' "$name" >"${XDG_RUNTIME_DIR:-/tmp}/i3ctl-display"
 
-# Stretch the wallpaper over the new screen area.
+# Stretch the wallpaper over the new screen area. (Quickshell follows the
+# monitor change itself.)
 [ -f ~/.local/state/wallpaper ] && feh --no-fehbg --bg-fill ~/.local/state/wallpaper
-
-# Polybar draws one bar per monitor, so restart it for the new set. launch.sh
-# may be mid-start at login; it takes a lock, so this run queues behind it.
-bar=~/.config/polybar/launch.sh
-if [ -x "$bar" ] && { pgrep -x polybar || pgrep -f polybar/launch.sh; } >/dev/null; then
-	setsid "$bar" </dev/null >/dev/null 2>&1 &
-fi
 
 command -v notify-send >/dev/null && [ -n "$name" ] && notify-send -t 2000 "Display" "$name"
 exit 0

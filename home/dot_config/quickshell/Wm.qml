@@ -8,6 +8,7 @@ pragma Singleton
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.I3
+import Quickshell.Io
 import QtQuick
 
 Singleton {
@@ -26,16 +27,22 @@ Singleton {
           focused: Hyprland.focusedWorkspace?.id === w.id,
           visible: w.monitor?.activeWorkspace?.id === w.id, monitorName: w.monitor?.name ?? ""
         }))
-      : I3.workspaces.values.map(w => ({
-          key: w.name, label: w.number >= 0 ? String(w.number) : w.name, number: w.number,
-          urgent: w.urgent, focused: w.focused, visible: w.active, monitorName: w.monitor?.name ?? ""
+      : i3Workspaces.map(w => ({
+          key: w.name, label: w.num >= 0 ? String(w.num) : w.name, number: w.num,
+          urgent: w.urgent, focused: w.focused, visible: w.visible, monitorName: w.output
         }))
     // Named i3 workspaces (number -1) after the numbered ones.
     const rank = w => w.number >= 0 ? w.number : Number.MAX_SAFE_INTEGER
     return list.sort((a, b) => rank(a) - rank(b) || a.key.localeCompare(b.key))
   }
 
-  readonly property string focusedMonitorName: (isHyprland ? Hyprland.focusedMonitor?.name : I3.focusedMonitor?.name) ?? ""
+  readonly property string focusedMonitorName: (isHyprland ? Hyprland.focusedMonitor?.name
+    : i3Workspaces.find(w => w.focused)?.output) ?? ""
+
+  // i3: `i3-msg -t get_workspaces`, re-read on every workspace and output event.
+  // Quickshell's I3.workspaces model goes stale when outputs change (workspaces
+  // keep their old monitor, removed ones linger), so i3's own answer is used.
+  property var i3Workspaces: []
 
   // Active i3 binding mode or Hyprland submap; "" in the default one.
   property string mode: ""
@@ -54,11 +61,29 @@ Singleton {
 
   LazyLoader {
     active: !wm.isHyprland
-    I3IpcListener {
-      subscriptions: ["mode"]
-      onIpcEvent: event => {
-        const change = JSON.parse(event.data).change ?? "default"
-        wm.mode = change === "default" ? "" : change
+    Item {
+      I3IpcListener {
+        subscriptions: ["workspace", "output", "mode"]
+        onIpcEvent: event => {
+          if (event.type !== "mode") {
+            if (readWorkspaces.running) readWorkspaces.pending = true
+            else readWorkspaces.running = true
+            return
+          }
+          const change = JSON.parse(event.data).change ?? "default"
+          wm.mode = change === "default" ? "" : change
+        }
+      }
+      Process {
+        id: readWorkspaces
+        running: true
+        command: ["i3-msg", "-t", "get_workspaces"]
+        stdout: StdioCollector {
+          onStreamFinished: wm.i3Workspaces = JSON.parse(text)
+        }
+        // An event arriving mid-read must not be lost: read again.
+        onRunningChanged: if (!running && pending) { pending = false; running = true }
+        property bool pending: false
       }
     }
   }
