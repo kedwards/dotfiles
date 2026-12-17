@@ -113,7 +113,13 @@ be_layout_names() {
 	done
 	return 0
 }
-be_layout_ids() { :; }
+# Monitor ids of profile NAME, from the EDIDs in its setup file.
+be_layout_ids() {
+	local out edid
+	while read -r out edid; do
+		[[ -n $edid ]] && edid_id "$edid" | cut -f1
+	done <"$AUTORANDR_DIR/$1/setup"
+}
 be_layout_auto() { [[ ! -x "$AUTORANDR_DIR/$1/block" ]]; }
 be_layout_files() { echo "$AUTORANDR_DIR/$1"; }
 
@@ -144,3 +150,6 @@ be_apply_state() {
 	[[ -x $hook ]] && AUTORANDR_CURRENT_PROFILE="$(cat "$RUN/current" 2>/dev/null || true)" "$hook" >/dev/null 2>&1
 	return 0
 }
+
+be_save() { autorandr --save "$1" --force >/dev/null; }
+be_load() { autorandr --load "$1" --force >/dev/null; }

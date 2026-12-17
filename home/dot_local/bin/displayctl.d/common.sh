@@ -14,9 +14,13 @@ die() {
 	exit 1
 }
 
-# Ids of the connected monitors, sorted, one per line.
+# Ids of the connected monitors, sorted, one per line. Commands that compare
+# several layouts call load_connected first, so xrandr/hyprctl runs once.
+CONNECTED=""
+load_connected() { CONNECTED="$(be_list | jq -r '.monitors[].id' | sort)"; }
 connected_ids() {
-	be_list | jq -r '.monitors[].id' | sort
+	[[ -n $CONNECTED ]] || load_connected
+	echo "$CONNECTED"
 }
 
 # Does saved layout NAME cover exactly the connected monitors?
@@ -45,13 +49,16 @@ current_layout() {
 }
 
 cmd_list() {
-	local layout
+	local layout live
+	live="$(be_list)"
+	CONNECTED="$(jq -r '.monitors[].id' <<<"$live" | sort)"
 	layout="$(current_layout)"
-	be_list | jq --arg l "$layout" '{wm, layout: (if $l == "" then null else $l end), mirror, monitors}'
+	jq --arg l "$layout" '{wm, layout: (if $l == "" then null else $l end), mirror, monitors}' <<<"$live"
 }
 
 cmd_layouts() {
 	local name matches auto
+	load_connected
 	while read -r name; do
 		[[ -n $name ]] || continue
 		matches=false auto=false
@@ -119,4 +126,45 @@ cmd_revert() {
 	be_apply_state "$RUN/previous.json"
 	jq -r '.layout // empty' "$RUN/previous.json" >"$RUN/current"
 	rm -f "$RUN/previous.json"
+}
+
+# Save as NAME, or as the current layout. With neither (monitors no saved
+# layout covers), refuse: the panel then asks for a name.
+cmd_save() {
+	local name="$1"
+	[[ -n $name ]] || name="$(current_layout)"
+	if [[ -z $name ]]; then
+		echo "displayctl: save: name required (no saved layout matches these monitors)" >&2
+		exit 2
+	fi
+	[[ $name =~ ^[A-Za-z0-9._-]+$ ]] || die "save: bad layout name: $name"
+	be_save "$name"
+	echo "$name" >"$RUN/current"
+}
+
+cmd_load() {
+	be_layout_names | grep -qxF "$1" || die "load: no layout $1"
+	cmd_keep
+	echo "$1" >"$RUN/current"
+	be_load "$1"
+}
+
+# Is layout NAME in the chezmoi source, and does the live copy differ?
+cmd_dotfiles_status() {
+	local f managed=true differs=false
+	while read -r f; do
+		if ! chezmoi source-path "$f" >/dev/null 2>&1; then
+			managed=false
+		elif [[ -n "$(chezmoi diff "$f" 2>/dev/null)" ]]; then
+			differs=true
+		fi
+	done < <(be_layout_files "$1")
+	jq -n --argjson m "$managed" --argjson d "$differs" '{managed: $m, differs: ($m and $d)}'
+}
+
+# Copy layout NAME into the chezmoi source (chezmoi then commits and pushes).
+cmd_dotfiles_add() {
+	local -a files
+	mapfile -t files < <(be_layout_files "$1")
+	chezmoi add "${files[@]}"
 }
