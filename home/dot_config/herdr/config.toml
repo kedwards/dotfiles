@@ -82,9 +82,7 @@ tab_bar_right = [{ type = "zoom" }, { type = "hostname" }]
 window_title = "{hostname}: {workspace}"
 
 [ui.sidebar.agents]
-rows = [
-  ["state_icon", { token = "$topic", bold = true }],
-]
+rows = [["state_icon", { token = "$topic", bold = true }]]
 
 [worktrees]
 directory = "~/Projects"
