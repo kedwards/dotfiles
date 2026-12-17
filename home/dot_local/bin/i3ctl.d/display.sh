@@ -15,7 +15,6 @@ set -Eeuo pipefail
 #   i3ctl display auto        detected profile, else work, else laptop panel only
 #   i3ctl display NAME        load layout NAME
 #   i3ctl display save NAME   save the current layout as profile NAME
-#   i3ctl display menu        pick a layout with rofi
 #   i3ctl display status      profiles, with (detected) and (current) marks
 
 DISPLAY_PROFILES="${XDG_CONFIG_HOME:-$HOME/.config}/autorandr"
@@ -170,46 +169,6 @@ _display_profiles() {
 	return 0
 }
 
-# Menu icon per layout (Nerd Font); other saved profiles get a monitor.
-declare -A DISPLAY_ICON=(
-	[home]=$'\uf015'   # house
-	[work]=$'\uf0b1'   # briefcase
-	[ps5]=$'\uf11b'    # gamepad
-	[laptop]=$'\uf109' # laptop
-)
-DISPLAY_ICON_OTHER=$'\uf108' # desktop monitor
-
-# The four layouts first, then any other saved profiles; the current one is
-# preselected. Rows read "<icon>  <name>", so the name is the last word.
-_display_menu() {
-	require rofi
-	local choice name current
-	local -a names
-	current="$(cat "${XDG_RUNTIME_DIR:-/tmp}/i3ctl-display" 2>/dev/null || true)"
-	mapfile -t names < <({
-		printf '%s\n' home work ps5 laptop
-		_display_profiles
-	} | awk '!seen[$0]++')
-
-	choice="$(for name in "${names[@]}"; do
-		printf '%s  %s\n' "${DISPLAY_ICON[$name]:-$DISPLAY_ICON_OTHER}" "$name"
-	done | rofi -dmenu -i -p "Display" -selected-row "$(_display_row "$current" "${names[@]}")" \
-		-theme "$HOME/.config/i3/rofi/powerprofiles.rasi" \
-		-theme-str 'listview { lines: 4; }')" || return 0
-	[[ -n $choice ]] && _display_select "${choice##* }"
-}
-
-# Index of $1 among the remaining args, or 0.
-_display_row() {
-	local want="$1" i=0 name
-	shift
-	for name in "$@"; do
-		[[ $name == "$want" ]] && { echo "$i"; return; }
-		i=$((i + 1))
-	done
-	echo 0
-}
-
 _display_select() {
 	case "$1" in
 	auto) _display_auto ;;
@@ -246,10 +205,10 @@ display_cmd() {
 	fi
 
 	case "${1:-}" in
-	auto | menu | status) "_display_$1" ;;
+	auto | status) "_display_$1" ;;
 	save) _display_save "${2:-}" ;;
 	"" | -h | --help)
-		die "Usage: i3ctl display {home|work|ps5|laptop|auto|menu|status|save NAME}"
+		die "Usage: i3ctl display {home|work|ps5|laptop|auto|status|save NAME} (arrange monitors: the bar's display panel)"
 		;;
 	*) _display_select "$1" ;;
 	esac

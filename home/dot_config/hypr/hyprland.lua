@@ -185,7 +185,8 @@ bind(mod .. " + SHIFT + B", panel .. "bluetooth")
 bind(mod .. " + SHIFT + F", panel .. "fingerprint")
 bind(mod .. " + SHIFT + V", popup .. "wiremix 'Volume Control' wiremix")
 bind(mod .. " + SHIFT + M", popup .. "btop 'System Monitor' btop")
--- Display layouts (mod+shift+d, XF86Display): i3ctl's menu is xrandr-only; not ported yet.
+bind(mod .. " + SHIFT + D", panel .. "monitors", "display panel")
+bind("XF86Display", panel .. "monitors", "display panel")
 
 -- Screenshots: to the clipboard (i3 uses flameshot, which is X11-first).
 heading("Screenshots")

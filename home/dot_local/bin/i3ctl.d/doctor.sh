@@ -177,6 +177,11 @@ doctor_cmd() {
 	else
 		err "xrandr missing (display control)"
 	fi
+	if have displayctl; then
+		ok "displayctl available (display panel)"
+	else
+		err "displayctl missing (display panel)"
+	fi
 
 	# --------------------------------------------------
 	section "Key overlay"

@@ -3,7 +3,12 @@
 # and the reach/laptop fallbacks in i3ctl display.
 
 name="${AUTORANDR_CURRENT_PROFILE:-}"
-[ -n "$name" ] && printf '%s\n' "$name" >"${XDG_RUNTIME_DIR:-/tmp}/i3ctl-display"
+if [ -n "$name" ]; then
+	printf '%s\n' "$name" >"${XDG_RUNTIME_DIR:-/tmp}/i3ctl-display"
+	# The display panel's current layout (displayctl).
+	mkdir -p "${XDG_RUNTIME_DIR:-/tmp}/displayctl"
+	printf '%s\n' "$name" >"${XDG_RUNTIME_DIR:-/tmp}/displayctl/current"
+fi
 
 # Stretch the wallpaper over the new screen area. (Quickshell follows the
 # monitor change itself.)
