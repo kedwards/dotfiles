@@ -2,7 +2,6 @@
 // notifications/OSD) lives under this ShellRoot
 // Reload: Quickshell watches these files and hot-reloads on save.
 import Quickshell
-import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 
@@ -16,6 +15,12 @@ ShellRoot {
     function reload(): void { shell.wallpaperVersion++ }
   }
 
+  // `quickshell ipc call wm state`: the window manager as the bar sees it.
+  IpcHandler {
+    target: "wm"
+    function state(): string { return Wm.stateJson() }
+  }
+
   // Variants makes one Bar per monitor and adds/removes bars as
   // monitors come and go. Each Bar receives its screen as `modelData`.
   Variants {
@@ -25,22 +30,30 @@ ShellRoot {
   }
 
   // `quickshell ipc call panel toggle audio|wifi|bluetooth|power|fingerprint|system|monitors`
-  // (Hyprland keybinds): opens that panel on the focused monitor's bar.
+  // (Hyprland and i3 keybinds): opens that panel on the focused monitor's bar.
   IpcHandler {
     target: "panel"
     function toggle(name: string): void {
-      const focused = Hyprland.focusedMonitor?.name
+      const focused = Wm.focusedMonitorName
       const bar = bars.instances.find(b => b.screen?.name === focused) ?? bars.instances[0]
       bar?.togglePanel(name)
     }
   }
 
+  // Hyprland only: under i3, feh draws the wallpaper (autorandr postswitch)
+  // and i3ctl locks the screen.
   Variants {
-    model: Quickshell.screens
+    model: Wm.isHyprland ? Quickshell.screens : []
     Wallpaper { version: shell.wallpaperVersion }
   }
 
   // One launcher; Hyprland opens it on the focused monitor.
-  Launcher {}
-  Screensaver {}
+  LazyLoader {
+    active: Wm.isHyprland
+    Launcher {}
+  }
+  LazyLoader {
+    active: Wm.isHyprland
+    Screensaver {}
+  }
 }

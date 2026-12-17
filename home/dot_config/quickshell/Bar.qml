@@ -37,7 +37,8 @@ PanelWindow {
         ? [Quickshell.env("HOME") + "/.local/bin/hypr-keybinds"]
         : ["quickshell", "ipc", "call", "launcher", "toggle"])
     }
-    Workspaces {}
+    Workspaces { bar: bar }
+    Mode {}
   }
 
   // Centered on the bar itself, not between left and right, so it never shifts.
