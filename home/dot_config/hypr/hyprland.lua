@@ -7,9 +7,13 @@ local launcher = "quickshell ipc call launcher toggle"
 -- Descriptions are prefixed "[section] " so hypr-keybinds can group them
 -- under headings, as i3's keybinding list does with config comments.
 local section = "Other"
-local function heading(name) section = name end
+local function heading(name)
+  section = name
+end
 local function bind(keys, action, opts)
-  if type(opts) == "string" then opts = { description = opts } end
+  if type(opts) == "string" then
+    opts = { description = opts }
+  end
   opts = opts or {}
   if type(action) == "string" then
     opts.description = opts.description or action
@@ -105,7 +109,10 @@ bind(mod .. " + CTRL + V", "cliphist list | rofi -dmenu -p Clipboard | cliphist 
 
 -- Focus and move, vim-style j k l ; plus arrows (30-navigation.conf)
 local directions = {
-  { "J", "LEFT", "l" }, { "K", "DOWN", "d" }, { "L", "UP", "u" }, { "SEMICOLON", "RIGHT", "r" },
+  { "J", "LEFT", "l" },
+  { "K", "DOWN", "d" },
+  { "L", "UP", "u" },
+  { "SEMICOLON", "RIGHT", "r" },
 }
 heading("Focus and window movement")
 for _, d in ipairs(directions) do
@@ -120,7 +127,11 @@ heading("Workspaces")
 for ws = 1, 10 do
   local key = "code:" .. tostring(ws + 9) -- number row, layout independent
   bind(mod .. " + " .. key, hl.dsp.focus({ workspace = tostring(ws) }), "workspace " .. ws)
-  bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = tostring(ws), follow = false }), "move to workspace " .. ws)
+  bind(
+    mod .. " + SHIFT + " .. key,
+    hl.dsp.window.move({ workspace = tostring(ws), follow = false }),
+    "move to workspace " .. ws
+  )
 end
 bind(mod .. " + TAB", hl.dsp.focus({ workspace = "e+1" }), "workspace next")
 bind(mod .. " + SHIFT + TAB", hl.dsp.focus({ workspace = "e-1" }), "workspace prev")
@@ -143,7 +154,11 @@ bind(mod .. " + SPACE", function()
   hl.dispatch(hl.dsp.window.cycle_next(w and w.floating and { tiled = true } or { floating = true }))
 end, { description = "focus tiled/floating" })
 heading("Scratchpad")
-bind(mod .. " + SHIFT + MINUS", hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }), "move to scratchpad")
+bind(
+  mod .. " + SHIFT + MINUS",
+  hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }),
+  "move to scratchpad"
+)
 bind(mod .. " + MINUS", hl.dsp.workspace.toggle_special("scratchpad"), "scratchpad show")
 heading("Windows")
 bind(mod .. " + SHIFT + Q", hl.dsp.window.close(), "kill window")
@@ -153,14 +168,21 @@ heading("Resize mode")
 bind(mod .. " + R", hl.dsp.submap("resize"), "resize mode")
 hl.define_submap("resize", function()
   local steps = {
-    J = { -10, 0, "shrink width" }, LEFT = { -10, 0, "shrink width" },
-    K = { 0, 10, "grow height" }, DOWN = { 0, 10, "grow height" },
-    L = { 0, -10, "shrink height" }, UP = { 0, -10, "shrink height" },
-    SEMICOLON = { 10, 0, "grow width" }, RIGHT = { 10, 0, "grow width" },
+    J = { -10, 0, "shrink width" },
+    LEFT = { -10, 0, "shrink width" },
+    K = { 0, 10, "grow height" },
+    DOWN = { 0, 10, "grow height" },
+    L = { 0, -10, "shrink height" },
+    UP = { 0, -10, "shrink height" },
+    SEMICOLON = { 10, 0, "grow width" },
+    RIGHT = { 10, 0, "grow width" },
   }
   for key, s in pairs(steps) do
-    hl.bind(key, hl.dsp.window.resize({ x = s[1], y = s[2], relative = true }),
-      { repeating = true, description = "resize: " .. s[3] })
+    hl.bind(
+      key,
+      hl.dsp.window.resize({ x = s[1], y = s[2], relative = true }),
+      { repeating = true, description = "resize: " .. s[3] }
+    )
   end
   hl.bind("RETURN", hl.dsp.submap("reset"), { description = "exit resize mode" })
   hl.bind("ESCAPE", hl.dsp.submap("reset"), { description = "exit resize mode" })

@@ -1,9 +1,28 @@
 local M = {}
 
 M.parsers = {
-  "bash", "css", "diff", "dockerfile", "go", "html", "javascript", "json",
-  "lua", "luadoc", "markdown", "markdown_inline", "python", "query", "regex",
-  "sql", "toml", "tsx", "typescript", "vim", "vimdoc", "yaml",
+  "bash",
+  "css",
+  "diff",
+  "dockerfile",
+  "go",
+  "html",
+  "javascript",
+  "json",
+  "lua",
+  "luadoc",
+  "markdown",
+  "markdown_inline",
+  "python",
+  "query",
+  "regex",
+  "sql",
+  "toml",
+  "tsx",
+  "typescript",
+  "vim",
+  "vimdoc",
+  "yaml",
 }
 
 -- main branch builds parsers with the tree-sitter CLI (:MasonInstall tree-sitter-cli).
