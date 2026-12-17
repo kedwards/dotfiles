@@ -69,6 +69,14 @@ be_list() {
 	' | i3_records_to_json
 }
 
+# Same-model monitors without serials need their port to tell them apart.
+# Use the same fallback for live state and saved autorandr profiles.
+i3_unique_ids() {
+	jq -s '
+		(group_by(.id) | map({key: .[0].id, value: length}) | from_entries) as $counts
+		| map(if $counts[.id] > 1 then .id += " @\(.output)" else . end)'
+}
+
 # Turn be_list's awk records into the state JSON (monitors array).
 i3_records_to_json() {
 	local kind a b c d e edid="" mons=() out primary geo rot modes=() id label
@@ -101,7 +109,7 @@ i3_records_to_json() {
 			;;
 		esac
 	done
-	printf '%s\n' "${mons[@]}" | jq -s '{wm: "i3",
+	printf '%s\n' "${mons[@]}" | i3_unique_ids | jq '{wm: "i3",
 		mirror: ([.[] | select(.enabled) | "\(.x),\(.y),\(.mode.width)x\(.mode.height)"] | (length >= 2 and (unique | length) == 1)),
 		monitors: .}'
 }
@@ -115,10 +123,12 @@ be_layout_names() {
 }
 # Monitor ids of profile NAME, from the EDIDs in its setup file.
 be_layout_ids() {
-	local out edid
+	local out edid id
 	while read -r out edid; do
-		[[ -n $edid ]] && edid_id "$edid" | cut -f1
-	done <"$AUTORANDR_DIR/$1/setup"
+		[[ -n $edid ]] || continue
+		id="$(edid_id "$edid" | cut -f1)"
+		jq -n --arg id "${id:-$out}" --arg output "$out" '{id: $id, output: $output}'
+	done <"$AUTORANDR_DIR/$1/setup" | i3_unique_ids | jq -r '.[].id'
 }
 be_layout_auto() { [[ ! -x "$AUTORANDR_DIR/$1/block" ]]; }
 be_layout_files() { echo "$AUTORANDR_DIR/$1"; }
