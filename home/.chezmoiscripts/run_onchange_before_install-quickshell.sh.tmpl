@@ -2,18 +2,25 @@
 #!/bin/bash
 # Quickshell (the i3 bar, panels and launcher) built from source: Ubuntu 26.04
 # has no quickshell package (Debian and Ubuntu 26.10+ install it with apt).
-# run_onchange: bumping QS_TAG rebuilds; otherwise the version check skips it.
+# run_onchange: bumping QS_TAG rebuilds; otherwise the stamp check skips it.
 # A failed build stops the apply on purpose: i3 has no other bar.
+# Before upgrading to Ubuntu 26.10 (which packages quickshell), remove this
+# build so it doesn't shadow the package:
+#   sudo xargs rm -f < /usr/local/share/quickshell/install_manifest.txt
 set -euo pipefail
 
 QS_TAG=v0.3.2
+# Quickshell uses Qt's private API, so a Qt update (even a patch release from
+# apt) needs a rebuild: the stamp records the tag and the Qt it was built with.
+QS_STAMP="${QS_STAMP:-/usr/local/share/quickshell/chezmoi-build}"
 QS_REPOS=(
 	https://git.outfoxxed.me/quickshell/quickshell
 	https://github.com/quickshell-mirror/quickshell
 )
 
+stamp() { echo "$QS_TAG $(qtpaths6 --qt-version 2>/dev/null)"; }
 if command -v quickshell >/dev/null 2>&1 &&
-	grep -qF "${QS_TAG#v}" <<<"$(quickshell --version 2>/dev/null)"; then
+	[ "$(cat "$QS_STAMP" 2>/dev/null)" = "$(stamp)" ]; then
 	exit 0
 fi
 
@@ -75,5 +82,8 @@ cmake -S "$src" -B "$src/build" -G Ninja \
 	-DCRASH_HANDLER=OFF
 cmake --build "$src/build"
 sudo cmake --install "$src/build"
+sudo install -d "$(dirname "$QS_STAMP")"
+sudo install -m 644 "$src/build/install_manifest.txt" "$(dirname "$QS_STAMP")/"
+stamp | sudo tee "$QS_STAMP" >/dev/null
 rm -rf "$src"
 {{ end -}}
