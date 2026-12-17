@@ -2,7 +2,6 @@
 // Left click activates the app; right click opens the app's own menu,
 // attached to the bar window. Hovering shows a tooltip.
 import Quickshell
-import Quickshell.Io
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import QtQuick
@@ -42,26 +41,21 @@ Row {
         || Quickshell.iconPath("application-x-executable")
   }
 
-  // `quickshell ipc call tray icons|tipFor <id>`: tray icon positions (root
-  // coordinates) and tooltip text, for checks and debugging. Only the focused
-  // monitor's bar answers, so the target is registered once.
-  IpcHandler {
-    target: "tray"
-    enabled: root.bar.screen?.name === Wm.focusedMonitorName
-    function icons(): string {
-      const out = []
-      for (let i = 0; i < repeater.count; i++) {
-        const it = repeater.itemAt(i)
-        const p = it.mapToItem(null, 0, 0)
-        out.push({ id: it.modelData.id, x: root.bar.screen.x + p.x, y: root.bar.screen.y + p.y, w: it.width, h: it.height })
-      }
-      return JSON.stringify(out)
+  // Tray icon positions (root coordinates) and tooltip text, for
+  // `quickshell ipc call tray icons|tipFor <id>` (shell.qml) and checks.
+  function icons(): string {
+    const out = []
+    for (let i = 0; i < repeater.count; i++) {
+      const it = repeater.itemAt(i)
+      const p = it.mapToItem(null, 0, 0)
+      out.push({ id: it.modelData.id, x: root.bar.screen.x + p.x, y: root.bar.screen.y + p.y, w: it.width, h: it.height })
     }
-    function tipFor(id: string): string {
-      for (let i = 0; i < repeater.count; i++)
-        if (repeater.itemAt(i).modelData.id === id) return repeater.itemAt(i).tip
-      return ""
-    }
+    return JSON.stringify(out)
+  }
+  function tipFor(id: string): string {
+    for (let i = 0; i < repeater.count; i++)
+      if (repeater.itemAt(i).modelData.id === id) return repeater.itemAt(i).tip
+    return ""
   }
 
   Repeater {

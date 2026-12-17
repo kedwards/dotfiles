@@ -27,6 +27,29 @@ ShellRoot {
     function goTo(key: string): void { Wm.goToWorkspace(key) }
   }
 
+  // One handler per target here, not per bar: Quickshell registers a target
+  // once, so a per-bar handler keeps answering from whichever bar registered.
+  function focusedBar() {
+    return bars.instances.find(b => b.screen?.name === Wm.focusedMonitorName) ?? bars.instances[0]
+  }
+
+  // `quickshell ipc call display state`: the display panel (the bar where it
+  // is open, else the focused one).
+  IpcHandler {
+    target: "display"
+    function state(): string {
+      const bar = bars.instances.find(b => b.monitorsPanel.open) ?? shell.focusedBar()
+      return bar.monitorsPanel.ipcState()
+    }
+  }
+
+  // `quickshell ipc call tray icons|tipFor <id>`: the focused bar's tray.
+  IpcHandler {
+    target: "tray"
+    function icons(): string { return shell.focusedBar().trayIcons.icons() }
+    function tipFor(id: string): string { return shell.focusedBar().trayIcons.tipFor(id) }
+  }
+
   // Variants makes one Bar per monitor and adds/removes bars as
   // monitors come and go. Each Bar receives its screen as `modelData`.
   Variants {

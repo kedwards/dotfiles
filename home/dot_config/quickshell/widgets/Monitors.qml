@@ -153,12 +153,11 @@ PanelButton {
   }
   Timer { id: refreshLater; interval: 1500; onTriggered: root.refresh() }
 
-  // `quickshell ipc call display state`: what the panel shows, with on-screen
-  // rectangles (root coordinates) for checks. The focused monitor's bar answers.
-  IpcHandler {
-    target: "display"
-    enabled: root.bar.screen?.name === Wm.focusedMonitorName
-    function state(): string {
+  readonly property bool open: popup.visible
+
+  // What the panel shows, with on-screen rectangles (root coordinates), for
+  // `quickshell ipc call display state` (shell.qml) and checks.
+  function ipcState(): string {
       const o = popup.origin
       const box = item => {
         if (!item || !item.visible) return null
@@ -175,7 +174,6 @@ PanelButton {
         layout: root.st?.layout ?? null, canvas: box(canvas), rects,
         keepButton: box(keepBtn), revertButton: box(revertBtn)
       })
-    }
   }
 
   PanelPopup {
