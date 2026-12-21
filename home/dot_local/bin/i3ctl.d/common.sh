@@ -41,6 +41,7 @@ Commands:
   system
   herdr
   workspace
+  window maximize
   display
   keys
   cleanup

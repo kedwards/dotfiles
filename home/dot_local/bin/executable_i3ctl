@@ -34,6 +34,10 @@ workspace)
 	source "$BASE_DIR/workspace.sh"
 	workspace_cmd "$@"
 	;;
+window)
+	source "$BASE_DIR/window.sh"
+	window_cmd "$@"
+	;;
 display)
 	source "$BASE_DIR/display.sh"
 	display_cmd "$@"

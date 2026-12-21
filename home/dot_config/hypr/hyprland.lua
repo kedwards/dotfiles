@@ -147,6 +147,7 @@ bind(mod .. " + V", hl.dsp.layout("preselect d"), "split vertical (next window b
 bind(mod .. " + E", hl.dsp.layout("togglesplit"), "toggle split")
 bind(mod .. " + W", hl.dsp.group.toggle(), "tabbed (toggle window group)")
 bind(mod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }), "fullscreen")
+bind(mod .. " + M", hl.dsp.window.fullscreen({ mode = "maximized" }), "maximize (keep bar)")
 bind(mod .. " + SHIFT + SPACE", hl.dsp.window.float({ action = "toggle" }), "floating toggle")
 -- focus mode_toggle: jump between the tiled and floating layers.
 bind(mod .. " + SPACE", function()
