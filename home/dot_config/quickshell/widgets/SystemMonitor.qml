@@ -6,7 +6,7 @@
 // One gauge icon instead of CPU and memory numbers.
 // Coloured like the other icons normally, yellow at 75% and red at 90% of CPU load (1-minute load per
 // core) or memory use, with the busier one's percentage shown only then.
-// Click opens btop in a floating terminal (Hyprland rule on app-id "btop", i3ctl
+// Click opens btop in a floating terminal (Hyprland rule on app-id "popup.btop", i3ctl
 // system monitor under i3);
 // clicking again closes it.
 import Quickshell

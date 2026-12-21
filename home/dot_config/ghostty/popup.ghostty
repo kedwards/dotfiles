@@ -1,0 +1,31 @@
+# Ghostty for floating TUI popups (wiremix, btop, about; i3ctl popup_toggle and
+# hypr-popup): Tokyo Night, like the bar. Loaded on top of the main config.
+font-family = JetBrains Mono
+font-size = 11
+
+# No GTK header bar: i3/Hyprland draw the border, as with the other windows.
+window-decoration = none
+
+window-padding-x = 14
+window-padding-y = 10
+window-padding-balance = true
+
+background = #1a1b26
+foreground = #c0caf5
+
+palette = 0=#15161e
+palette = 1=#f7768e
+palette = 2=#9ece6a
+palette = 3=#e0af68
+palette = 4=#7aa2f7
+palette = 5=#bb9af7
+palette = 6=#7dcfff
+palette = 7=#a9b1d6
+palette = 8=#414868
+palette = 9=#f7768e
+palette = 10=#9ece6a
+palette = 11=#e0af68
+palette = 12=#7aa2f7
+palette = 13=#bb9af7
+palette = 14=#7dcfff
+palette = 15=#c0caf5

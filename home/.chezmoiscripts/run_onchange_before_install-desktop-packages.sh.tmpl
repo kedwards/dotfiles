@@ -46,7 +46,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	x11-xserver-utils \
 	xarchiver \
 	xclip \
-	alacritty \
+	{{ if .is_ubuntu }}ghostty{{ end }} \
 	xinit \
 	xorg \
 	xss-lock \

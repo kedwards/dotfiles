@@ -26,9 +26,9 @@ PanelButton {
     { icon: "󰐥", label: "Shutdown", run: ["systemctl", "poweroff"] },
     { icon: "󰒲", label: "Suspend", run: ["systemctl", "suspend"] },
     ...(canHibernate ? [{ icon: "󰜗", label: "Hibernate", run: ["systemctl", "hibernate"] }] : []),
-    // fastfetch in a floating terminal (Hyprland rule on app-id "about", i3 rule on
-    // class "about"); any key closes it.
-    { icon: "󰋽", label: "About", separated: true, run: ["alacritty", "--class", "about", "-o", "window.dimensions.columns=100", "-o", "window.dimensions.lines=26", "-e", "bash", "-c", "fastfetch; read -rsn1"] },
+    // fastfetch in a floating terminal (Hyprland rule on app-id "popup.about", i3 rule on
+    // class "popup.about"); any key closes it.
+    { icon: "󰋽", label: "About", separated: true, run: ["ghostty", "--class=popup.about", "--config-file=" + Quickshell.env("HOME") + "/.config/ghostty/popup.ghostty", "--window-width=100", "--window-height=26", "-e", "bash", "-c", "fastfetch; read -rsn1"] },
   ]
 
   function pick(action) {

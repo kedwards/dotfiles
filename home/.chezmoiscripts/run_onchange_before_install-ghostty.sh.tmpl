@@ -1,0 +1,37 @@
+{{ if and .is_debian (or .has_i3 .has_hyprland) -}}
+#!/bin/bash
+# Ghostty: the desktop terminal. Ubuntu installs it from universe (desktop and
+# hyprland package lists); Debian has no package, so install the unofficial
+# build from github.com/dariogriffo/ghostty-debian (its apt repo is paid, the
+# release .debs are free). Bump the version to update.
+set -eu
+
+{{ if not .is_ubuntu -}}
+version="1.4.0-2"
+. /etc/os-release
+case "$(dpkg --print-architecture)" in
+amd64 | arm64) arch="$(dpkg --print-architecture)" ;;
+*) echo "ghostty: unsupported architecture $(dpkg --print-architecture)" >&2; exit 1 ;;
+esac
+
+if [ "$(dpkg-query -W -f='${Version}' ghostty 2>/dev/null)" != "$version" ]; then
+	tag="${version/-/%2B}" # release tags use +, e.g. 1.4.0+2
+	deb="ghostty_${version}.${VERSION_CODENAME}_${arch}.deb"
+	tmp="$(mktemp -d)"
+	trap 'rm -rf "$tmp"' EXIT
+	curl -fsSL "https://github.com/dariogriffo/ghostty-debian/releases/download/${tag}/${deb}" -o "$tmp/$deb" || {
+		echo "ghostty: no $version build for Debian ${VERSION_CODENAME} ($arch)" >&2
+		exit 1
+	}
+	sudo apt-get install -y "$tmp/$deb"
+fi
+{{- else -}}
+# Installed by the package lists; make sure it's there before registering it.
+command -v ghostty >/dev/null || sudo apt-get install -y ghostty
+{{- end }}
+
+# Make Ghostty the system terminal (x-terminal-emulator: apps, .desktop
+# Terminal=true entries).
+sudo update-alternatives --install /usr/bin/x-terminal-emulator x-terminal-emulator /usr/bin/ghostty 50
+sudo update-alternatives --set x-terminal-emulator /usr/bin/ghostty
+{{ end -}}

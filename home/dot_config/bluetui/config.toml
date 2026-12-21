@@ -1,4 +1,4 @@
-# bluetui. Colours come from the popup's Alacritty
-# palette (~/.config/i3/popup.alacritty.toml).
+# bluetui. Colours come from the popup's Ghostty
+# palette (~/.config/ghostty/popup.ghostty).
 esc_quit = true
 layout = "SpaceAround"

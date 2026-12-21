@@ -13,6 +13,7 @@
 .config/quickshell/**
 .config/wiremix
 .config/wiremix/**
+.config/ghostty/popup.ghostty
 {{ end }}
 
 {{ if not .has_i3 }}

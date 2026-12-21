@@ -16,7 +16,7 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
 	fastfetch \
 	{{ if .is_ubuntu }}firefox{{ else }}firefox-esr{{ end }} \
 	fonts-jetbrains-mono \
-	alacritty \
+	{{ if .is_ubuntu }}ghostty{{ end }} \
 	rofi \
 	grim \
 	hypridle \

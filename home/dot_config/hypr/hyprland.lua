@@ -1,5 +1,5 @@
 -- Lean Hyprland config (native Lua API, Hyprland 0.56+).
-local terminal = "alacritty"
+local terminal = "ghostty"
 local launcher = "quickshell ipc call launcher toggle"
 
 -- bind(keys, action, opts_or_description): commands describe themselves;
@@ -84,13 +84,19 @@ hl.config({
 -- Snappy: short animations, no workspace slide.
 hl.animation({ leaf = "workspaces", enabled = false })
 
--- The power panel's About (fastfetch in alacritty) floats centered.
-hl.window_rule({ name = "about", match = { class = "^about$" }, float = true, center = true })
+-- The power panel's About (fastfetch in ghostty) floats centered.
+hl.window_rule({ name = "about", match = { class = "^popup\\.about$" }, float = true, center = true })
 -- The bar's system icon opens btop the same way, at i3's popup size.
-hl.window_rule({ name = "btop", match = { class = "^btop$" }, float = true, size = "1280 800", center = true })
+hl.window_rule({ name = "btop", match = { class = "^popup\\.btop$" }, float = true, size = "1280 800", center = true })
 
 -- The mixer opened by SUPER + SHIFT + V, at i3's popup size.
-hl.window_rule({ name = "wiremix", match = { class = "^wiremix$" }, float = true, size = "960 600", center = true })
+hl.window_rule({
+  name = "wiremix",
+  match = { class = "^popup\\.wiremix$" },
+  float = true,
+  size = "960 600",
+  center = true,
+})
 
 -- Bindings: the i3 keymap (~/.config/i3/conf.d), so both desktops share muscle
 -- memory. Where Hyprland has no equivalent the i3 key is left unbound and noted.

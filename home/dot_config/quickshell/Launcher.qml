@@ -40,7 +40,7 @@ Scope {
   function launch(app) {
     if (!app) return
     // execute() ignores Terminal=true, so terminal apps (btop, vim) need a terminal around them.
-    if (app.runInTerminal) Quickshell.execDetached(["alacritty", "-e", ...app.command])
+    if (app.runInTerminal) Quickshell.execDetached(["ghostty", "-e", ...app.command])
     else app.execute()
     visible = false
   }
