@@ -12,8 +12,29 @@ grep -qsxE "$vendors" /sys/bus/usb/devices/*/idVendor || exit 0
 
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y fprintd libpam-fprintd
 
+{{ if .work -}}
+# Work machines log in with the password; sudo and the rest still try the finger.
+# Intune needs the typed password at login: pam_intune writes the password policy
+# (/run/intune/<uid>, gone at every boot) and pam_gnome_keyring unlocks the
+# keyring with it. A finger login gives them neither.
+# The skip and pam_fprintd share one profile so they are only ever added or removed
+# together: a skip on its own would jump over pam_unix and lock greetd out.
+sudo tee /usr/share/pam-configs/fprintd-not-greetd >/dev/null <<'EOF'
+Name: Fingerprint authentication, except greetd login (chezmoi)
+Default: no
+Priority: 260
+Conflicts: fprint, fprintd
+Auth-Type: Primary
+Auth:
+	[success=1 default=ignore]	pam_succeed_if.so quiet service = greetd
+	[success=end default=ignore]	pam_fprintd.so max-tries=1 timeout=10
+EOF
+sudo pam-auth-update --disable fprintd
+sudo pam-auth-update --enable fprintd-not-greetd
+{{- else -}}
 # Adds pam_fprintd to common-auth: greetd and sudo try the finger, then fall back to the password.
 sudo pam-auth-update --enable fprintd
+{{- end }}
 
 # A finger login hands pam_gnome_keyring no password, so the login keyring stays
 # locked and apps prompt for it. With LUKS, the usual fix is a blank keyring
