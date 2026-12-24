@@ -1,0 +1,27 @@
+#!/bin/bash
+# Import the commit signing key from 1Password and trust it. The key itself never
+# touches the repo or the disk outside ~/.gnupg, and keeps its passphrase.
+# Runs on every apply, not once: on a new machine op is not signed in yet, so the
+# first try fails and a later apply has to pick it up. Does nothing once set up.
+set -euo pipefail
+
+key="{{ .signkey }}"
+item="lge4pgglmo2636vf467i6lfp3y" # 1Password document ID; useless without the account
+
+command -v gpg >/dev/null || exit 0
+
+if ! gpg --batch --list-secret-keys "$key" >/dev/null 2>&1; then
+	command -v op >/dev/null || exit 0
+	# Piped, so there is no key file to clean up.
+	if ! op document get "$item" </dev/null | gpg --batch --quiet --import ||
+		! gpg --batch --list-secret-keys "$key" >/dev/null 2>&1; then
+		echo "GPG signing key not imported; sign in to 1Password (op signin), then run chezmoi apply again" >&2
+		exit 0
+	fi
+	echo "GPG signing key imported from 1Password"
+fi
+
+# Ultimate trust (6), as for any key of your own.
+if ! grep -qx "$key:6:" < <(gpg --batch --export-ownertrust 2>/dev/null); then
+	echo "$key:6:" | gpg --batch --quiet --import-ownertrust
+fi
