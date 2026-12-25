@@ -48,6 +48,80 @@ if command -v op &>/dev/null; then
 			return 1
 		fi
 	}
+
+	# Fuzzy-pick a 1Password item and copy one of its fields. Secrets are wiped
+	# from the clipboard after 20s and kept out of greenclip's on-disk history.
+	#   oppw [query]    password (or API credential)
+	#   opuser [query]  username
+	#   opotp [query]   one-time password
+	# A query matching a single item skips the picker.
+
+	# Sets id, vault and title in the caller.
+	__op_pick() {
+		local items row
+		op whoami &>/dev/null || eval "$(op signin)" || return
+		items="$(op item list --format json)" || return
+		row="$(jq -r '.[] | [.id, .vault.id, .title, .vault.name] | @tsv' <<<"$items" |
+			fzf --delimiter=$'\t' --with-nth=3,4 --prompt='1Password> ' \
+				--query="$*" --select-1 --exit-0)" || {
+			echo "No item selected" >&2
+			return 1
+		}
+		IFS=$'\t' read -r id vault title _ <<<"$row"
+	}
+
+	# Copy a secret with greenclip paused, then wipe it and resume greenclip.
+	__op_copy_secret() {
+		local secret="$1" pidfile="${XDG_RUNTIME_DIR:-$HOME/.cache}/op-clip.pid" old
+		# A newer copy replaces the previous timer, so it can't resume greenclip early
+		if read -r old 2>/dev/null <"$pidfile" && [[ "$(ps -o comm= -p "$old")" == bash ]]; then
+			kill "$old" 2>/dev/null
+		fi
+		pkill -STOP -u "$UID" -x greenclip
+		if ! printf '%s' "$secret" | xclip -selection clipboard; then
+			pkill -CONT -u "$UID" -x greenclip
+			return 1
+		fi
+		(
+			(
+				trap '' HUP
+				echo "$BASHPID" >"$pidfile"
+				sleep 20
+				# Leave the clipboard alone if something else was copied meanwhile
+				if [[ "$(xclip -selection clipboard -o 2>/dev/null)" == "$secret" ]]; then
+					printf '' | xclip -selection clipboard
+				fi
+				rm -f "$pidfile"
+				pkill -CONT -u "$UID" -x greenclip
+			) &>/dev/null &
+		)
+	}
+
+	oppw() {
+		local id vault title secret
+		__op_pick "$@" || return
+		secret="$(op read "op://$vault/$id/password" 2>/dev/null)" ||
+			secret="$(op read "op://$vault/$id/credential" 2>/dev/null)"
+		if [[ -z "$secret" ]]; then
+			echo "No password found for: $title" >&2
+			return 1
+		fi
+		__op_copy_secret "$secret" && echo "Copied password: $title (clears in 20s)"
+	}
+
+	opuser() {
+		local id vault title value
+		__op_pick "$@" || return
+		value="$(op read "op://$vault/$id/username")" || return
+		printf '%s' "$value" | xclip -selection clipboard && echo "Copied username: $title"
+	}
+
+	opotp() {
+		local id vault title secret
+		__op_pick "$@" || return
+		secret="$(op item get "$id" --vault "$vault" --otp)" || return
+		__op_copy_secret "$secret" && echo "Copied one-time password: $title (clears in 20s)"
+	}
 fi
 
 alias awsl='aws --endpoint-url http://localhost:4566 --profile floci'
