@@ -1,0 +1,33 @@
+#!/bin/bash
+# Installs the herdr plugins at the commits in herdr-lazy's plugins.lock.
+# Named to sort after install_packages, which installs the mise config.
+# Re-runs when the lock or this script changes.
+# lock hash: {{ include "dot_config/herdr/plugins/config/herdr-lazy/plugins.lock" | sha256sum }}
+set -eu
+
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+[ -x "$MISE" ] || {
+	echo "plugins-herdr: mise not found; install it first" >&2
+	exit 1
+}
+
+# These are lazy in the mise config, so install them now. Plugins build with
+# cargo (herdr-notes) and bun (sessionizer).
+"$MISE" install herdr bun rust jq
+
+with_tools() { "$MISE" exec herdr bun rust jq -- "$@"; }
+
+# herdr-lazy is not on PATH: its directory name contains an install hash.
+lazy_root() {
+	with_tools herdr plugin list --json |
+		with_tools jq -r '.result.plugins[] | select(.plugin_id == "herdr-lazy") | .plugin_root'
+}
+
+# Normally installed by herdr's mise postinstall.
+root="$(lazy_root)"
+if [ -z "$root" ]; then
+	with_tools herdr plugin install natori-hrj/herdr-lazy --yes
+	root="$(lazy_root)"
+fi
+
+with_tools "$root/target/release/herdr-lazy" restore
