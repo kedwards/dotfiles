@@ -64,9 +64,9 @@ if command -v op &>/dev/null; then
 		row="$(jq -r '.[] | [.id, .vault.id, .title, .vault.name] | @tsv' <<<"$items" |
 			fzf --delimiter=$'\t' --with-nth=3,4 --prompt='1Password> ' \
 				--query="$*" --select-1 --exit-0)" || {
-			echo "No item selected" >&2
-			return 1
-		}
+				echo "No item selected" >&2
+				return 1
+			}
 		IFS=$'\t' read -r id vault title _ <<<"$row"
 	}
 
