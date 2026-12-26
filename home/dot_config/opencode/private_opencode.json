@@ -17,6 +17,9 @@
         "agentmemory",
         "mcp"
       ],
+      "environment": {
+        "AGENTMEMORY_FORCE_PROXY": "1"
+      },
       "enabled": true
     }
   }
