@@ -61,6 +61,7 @@ lock_cmd() {
 
 	wait "$lock" || true
 	# Unlocked by password: stop the watcher (it stops its fprintd-verify).
-	[[ -n $watcher ]] && kill "$watcher" 2>/dev/null
+	# After a finger match it has already exited, so kill may fail.
+	[[ -n $watcher ]] && kill "$watcher" 2>/dev/null || true
 	return 0
 }
