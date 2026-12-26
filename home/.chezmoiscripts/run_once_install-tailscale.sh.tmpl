@@ -1,0 +1,13 @@
+{{ if or .is_debian .is_arch -}}
+#!/bin/bash
+# Install Tailscale from its package repo, so system upgrades keep it current.
+# Joining the tailnet is left to the user, once per machine: sudo tailscale up
+# prints a login link. Never put an auth key in this repo.
+set -euo pipefail
+
+command -v tailscale >/dev/null && exit 0
+
+curl -fsSL https://tailscale.com/install.sh | sh
+
+echo "Tailscale installed; join the tailnet with: sudo tailscale up"
+{{ end -}}
