@@ -18,7 +18,8 @@ lock_cmd() {
 		die "Missing screenshot tool (scrot or maim)"
 	fi
 
-	local img finger=false
+	local finger=false
+	# Not local: the EXIT trap runs after this function returns and needs it.
 	img="$(mktemp "${XDG_RUNTIME_DIR:-/tmp}/i3lock.XXXXXX.png")"
 	trap 'rm -f -- "${img:-}"' EXIT INT TERM
 
