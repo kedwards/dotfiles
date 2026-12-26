@@ -1,0 +1,53 @@
+#!/bin/bash
+# Installs agentmemory for OpenCode and runs its server as a systemd user service.
+# Named to sort after install_packages, which installs the mise config.
+# Re-runs when the version, the service or this script changes.
+# version: {{ (index (include "dot_config/mise/conf.d/kedwards-tools.toml" | fromToml).tools "npm:@agentmemory/agentmemory").version }}
+# service hash: {{ include "dot_config/systemd/user/agentmemory.service" | sha256sum }}
+set -eu
+
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+[ -x "$MISE" ] || {
+	echo "plugins-agentmemory: mise not found; install it first" >&2
+	exit 1
+}
+
+# Lazy in the mise config, so install them now.
+tool="npm:@agentmemory/agentmemory"
+"$MISE" install node "$tool"
+
+pkg="$("$MISE" where "$tool")"
+src="$(find "$pkg/" -path '*/@agentmemory/agentmemory/plugin/opencode/agentmemory-capture.ts' -print -quit)"
+[ -n "$src" ] || {
+	echo "plugins-agentmemory: OpenCode plugin not found in $pkg" >&2
+	exit 1
+}
+src="$(dirname "$src")"
+dest="$HOME/.config/opencode"
+mkdir -p "$dest/plugins" "$dest/commands"
+install -m 644 "$src"/commands/{recall,remember}.md "$dest/commands/"
+
+# `connect` adds the memory guidance to AGENTS.md, but would also replace the
+# pinned MCP command in opencode.json, so run it on a copy.
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/.config/opencode"
+[ ! -f "$dest/AGENTS.md" ] || cp "$dest/AGENTS.md" "$tmp/.config/opencode/"
+"$MISE" exec node "$tool" -- env HOME="$tmp" agentmemory connect opencode </dev/null
+install -m 644 "$tmp/.config/opencode/AGENTS.md" "$dest/AGENTS.md"
+
+# The capture plugin records prompts and tool activity: not on work machines.
+{{ if .work -}}
+rm -f "$dest/plugins/agentmemory-capture.ts"
+{{- else -}}
+install -m 644 "$src/agentmemory-capture.ts" "$dest/plugins/"
+{{- end }}
+
+# No user manager in containers and chroots.
+if ! systemctl --user show-environment >/dev/null 2>&1; then
+	echo "plugins-agentmemory: no systemd user session; server not started" >&2
+	exit 0
+fi
+systemctl --user daemon-reload
+systemctl --user enable agentmemory.service
+systemctl --user restart agentmemory.service

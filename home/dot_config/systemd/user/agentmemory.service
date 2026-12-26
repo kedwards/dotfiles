@@ -1,0 +1,21 @@
+# Memory server for OpenCode, on localhost only: API 3111, viewer 3113, engine 49134.
+# Installed and enabled by run_onchange_after_plugins-agentmemory.
+[Unit]
+Description=agentmemory server
+
+[Service]
+# The launcher exits once the server is up and leaves its supervisor running.
+Type=forking
+WorkingDirectory=%h
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=CI=1
+ExecStart=/usr/bin/env mise exec node npm:@agentmemory/agentmemory -- agentmemory
+ExecStop=/usr/bin/env mise exec node npm:@agentmemory/agentmemory -- agentmemory stop
+Restart=on-failure
+RestartSec=10
+# The first start downloads the engine.
+TimeoutStartSec=600
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

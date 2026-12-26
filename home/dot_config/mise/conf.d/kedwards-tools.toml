@@ -22,6 +22,12 @@ uv = "latest"
 worktrunk = "latest"
 
 # Installed on first use of one of their commands; `mise install --include-lazy` installs them all
+# No npm provenance since 0.9.32, so mise blocks it. 0.9.40 was rebuilt from its tag and matched; recheck before bumping.
+"npm:@agentmemory/agentmemory" = { version = "0.9.40", lazy = true, lazy_bins = [
+  "agentmemory",
+], trust_policy_excludes = [
+  "@agentmemory/agentmemory@0.9.40",
+] }
 "pipx:ansible-core" = { version = "latest", lazy = true, lazy_bins = [
   "ansible",
   "ansible-config",

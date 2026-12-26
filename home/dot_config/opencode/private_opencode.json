@@ -1,0 +1,23 @@
+{
+  "plugins": [
+    "superpowers@git+https://github.com/obra/superpowers.git"
+  ],
+  "plugin": [
+    "./plugins/caveman"
+  ],
+  "mcp": {
+    "agentmemory": {
+      "type": "local",
+      "command": [
+        "mise",
+        "exec",
+        "node",
+        "npm:@agentmemory/agentmemory",
+        "--",
+        "agentmemory",
+        "mcp"
+      ],
+      "enabled": true
+    }
+  }
+}

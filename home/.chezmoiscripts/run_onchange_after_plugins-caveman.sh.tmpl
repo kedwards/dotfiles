@@ -1,0 +1,17 @@
+#!/bin/bash
+# Installs the caveman plugin for OpenCode: terse style, commands and skills.
+# Not its CLI, whose proxy does not route OpenCode's claude-agent provider.
+# Named to sort after install_packages, which installs the mise config.
+# Bump the tag to upgrade.
+set -eu
+
+MISE="$(command -v mise || echo "$HOME/.local/bin/mise")"
+[ -x "$MISE" ] || {
+	echo "plugins-caveman: mise not found; install it first" >&2
+	exit 1
+}
+
+"$MISE" install node
+# npm 12 blocks git packages unless allowed.
+"$MISE" exec node -- npx --allow-git=root -y "github:JuliusBrussee/caveman#v5.1.0" \
+	--only opencode --non-interactive </dev/null
