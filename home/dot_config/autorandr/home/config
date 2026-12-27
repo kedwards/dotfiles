@@ -32,7 +32,7 @@ x-prop-non_desktop 0
 output eDP-1
 crtc 1
 mode 1920x1200
-pos 960x1080
+pos 3840x0
 rate 60.00
 x-prop-broadcast_rgb Automatic
 x-prop-colorspace Default

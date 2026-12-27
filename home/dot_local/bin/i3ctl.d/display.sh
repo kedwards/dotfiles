@@ -5,7 +5,7 @@ set -Eeuo pipefail
 #
 # Saved layouts are autorandr profiles in ~/.config/autorandr, matched by
 # monitor EDID, so the port names a dock or cable picks don't matter:
-#   home    left BenQ (primary) + right BenQ side by side, laptop centred below
+#   home    left BenQ (primary) + right BenQ side by side, laptop on the right
 #   ps5     home without the left BenQ (it is showing the PS5); never automatic
 #   laptop  laptop panel only
 # autorandr also applies them on hotplug. Built in here, for monitors with no

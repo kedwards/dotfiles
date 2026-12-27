@@ -369,7 +369,7 @@ PanelButton {
     Choices {
       label: "Saved layouts for these monitors"
       visible: items.length > 0
-      items: root.layouts.filter(l => l.matches).map(l => ({ text: l.name + (l.auto ? "" : " (manual)"),
+      items: root.layouts.filter(l => l.matches).map(l => ({ text: l.name,
         active: l.name === root.st?.layout,
         act: () => { loadProc.command = ["displayctl", "load", l.name]; loadProc.running = true } }))
     }
