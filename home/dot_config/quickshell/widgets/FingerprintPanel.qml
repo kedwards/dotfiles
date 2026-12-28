@@ -41,6 +41,12 @@ PanelButton {
     return s.charAt(0).toUpperCase() + s.slice(1)
   }
   function say(text, error) { message = text; failed = error === true }
+  // Why an fprintd tool failed, from its output (it prints errors on stdout).
+  function reason(out, fallback) {
+    if (out.includes("AlreadyInUse")) return "Reader is in use"
+    if (/PermissionDenied|Not Authorized/.test(out)) return "Not authorized"
+    return fallback
+  }
 
   function refresh() { list.running = true }
   function enroll(f) {
@@ -107,11 +113,12 @@ PanelButton {
     id: enrollProc
     command: ["stdbuf", "-oL", "fprintd-enroll", "-f", root.finger, root.user]
     property bool done: false
-    onStarted: done = false
+    property string out: ""
+    onStarted: { done = false; out = "" }
     stdout: SplitParser {
       onRead: line => {
         const r = line.match(/^Enroll result: (\S+)/)
-        if (!r) return
+        if (!r) { enrollProc.out += line + "\n"; return }
         switch (r[1]) {
         case "enroll-stage-passed": root.stage++; root.say("Lift and touch again", false); break
         case "enroll-completed": enrollProc.done = true; root.say(root.label(root.finger) + " enrolled", false); break
@@ -125,11 +132,10 @@ PanelButton {
         }
       }
     }
-    stderr: StdioCollector { id: enrollErr }
     onExited: code => {
       if (root.busy !== "enroll") return // cancelled
       if (code !== 0 && !done)
-        root.say(enrollErr.text.includes("Not Authorized") ? "Not authorized" : "Enrollment failed", true)
+        root.say(root.reason(out, "Enrollment failed"), true)
       root.busy = ""
       root.refresh()
     }
@@ -138,26 +144,36 @@ PanelButton {
   Process {
     id: verifyProc
     command: ["stdbuf", "-oL", "fprintd-verify", root.user]
+    property bool done: false
+    property string out: ""
+    onStarted: { done = false; out = "" }
     stdout: SplitParser {
       onRead: line => {
         const r = line.match(/^Verify result: (\S+)/)
-        if (!r) return
+        if (!r) { verifyProc.out += line + "\n"; return }
+        verifyProc.done = line.endsWith("(done)")
         if (r[1] === "verify-match") root.say("Match", false)
         else if (r[1] === "verify-no-match") root.say("No match", true)
         else root.say("Couldn't read that; touch again", false)
       }
     }
-    onExited: if (root.busy === "verify") root.busy = ""
+    onExited: code => {
+      if (root.busy !== "verify") return // cancelled
+      if (code !== 0 && !done) root.say(root.reason(out, "Test failed"), true)
+      root.busy = ""
+    }
   }
 
   Process {
     id: deleteProc
     command: ["fprintd-delete", root.user, "-f", root.finger]
-    stderr: StdioCollector { id: deleteErr }
+    property string out: ""
+    onStarted: out = ""
+    stdout: SplitParser { onRead: line => deleteProc.out += line + "\n" }
     onExited: code => {
       root.busy = ""
       root.say(code === 0 ? root.label(root.finger) + " removed"
-             : deleteErr.text.includes("Not Authorized") ? "Not authorized" : "Couldn't remove it", code !== 0)
+             : root.reason(out, "Couldn't remove it"), code !== 0)
       root.refresh()
     }
   }
