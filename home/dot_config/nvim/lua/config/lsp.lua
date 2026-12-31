@@ -3,6 +3,7 @@
 local servers = {
   "lua_ls",
   "gopls",
+  "rust_analyzer",
   "ruff",
   "ts_ls",
   "bashls",

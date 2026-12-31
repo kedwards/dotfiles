@@ -16,6 +16,7 @@ M.parsers = {
   "python",
   "query",
   "regex",
+  "rust",
   "sql",
   "toml",
   "tsx",
